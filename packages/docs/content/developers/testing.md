@@ -103,9 +103,13 @@ pnpm nx test repository-github
 # Generate coverage reports
 pnpm test:ci
 
-# View coverage in browser (after running coverage)
-open coverage/index.html
+# Run without coverage instrumentation while retaining JSON test results
+CI_TEST_COVERAGE=false pnpm test:ci
 ```
+
+`pnpm test:ci` writes `.reports/results.json` with test outcomes and coverage.
+CI supplies a fresh `CI_REPORTS_DIR` instead. Coverage remains available in the
+terminal and consolidated CI report.
 
 ## Testing Guidelines
 

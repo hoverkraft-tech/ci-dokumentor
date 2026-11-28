@@ -11,7 +11,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "nx run-many --target=test --all --parallel --exclude=@ci-dokumentor/source",
-    "test:ci": "vitest run --coverage.enabled=\"${CI_TEST_COVERAGE:-true}\" --coverage.reporter=lcov --coverage.reporter=text --coverage.reportsDirectory=\"${CI_REPORTS_DIR:-.reports}/coverage\" --reporter=default --reporter=junit --outputFile.junit=\"${CI_REPORTS_DIR:-.reports}/junit.xml\"",
+    "test:ci": "vitest run --coverage.enabled=\"${CI_TEST_COVERAGE:-true}\" --coverage.reporter=text --coverage.reportsDirectory=\"${CI_REPORTS_DIR:-.reports}/coverage\" --reporter=default --reporter=json --outputFile.json=\"${CI_REPORTS_DIR:-.reports}/results.json\" --coverage.reportOnFailure=true",
     "all": "pnpm run build && pnpm run lint:fix && pnpm run test:ci",
     "docs:start": "nx start @ci-dokumentor/docs",
     "docs:serve": "nx serve @ci-dokumentor/docs",
