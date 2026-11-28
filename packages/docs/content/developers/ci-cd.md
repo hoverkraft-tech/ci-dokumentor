@@ -84,6 +84,12 @@ comment, with expandable details. Lint and test findings use GitHub annotations.
 Coverage uses GitHub Code Quality when available, otherwise the comment, and is
 also submitted to Codecov.
 
+The separate `CI complete` job waits for every required CI job and reporting.
+It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
+can succeed while reporting failed tests; the producer and `CI complete` remain
+failed. Require `CI complete` for merging instead of treating the reporting
+workflow as the overall CI verdict.
+
 `pnpm test:ci` runs the root Vitest projects configuration so workspace coverage
 is merged by Vitest. Compiled output and type declarations are excluded. It
 writes `results.json`, including the final coverage map, into `CI_REPORTS_DIR`, supplied by the test action, or
