@@ -74,7 +74,7 @@ graph TD
 - **Build** - nx build all packages
 - **Test** - Comprehensive test suite with coverage
 - **Security** - Dependency vulnerability scanning
-- **Native reports** - One JUnit report and one LCOV dataset across all Vitest workspace projects
+- **Native reports** - One native JSON report containing tests and coverage across all Vitest workspace projects
 
 #### Consolidated CI Reports
 
@@ -86,7 +86,7 @@ also submitted to Codecov.
 
 `pnpm test:ci` runs the root Vitest projects configuration so workspace coverage
 is merged by Vitest. Compiled output and type declarations are excluded. It
-writes JUnit and LCOV into `CI_REPORTS_DIR`, supplied by the test action, or
+writes `results.json`, including the final coverage map, into `CI_REPORTS_DIR`, supplied by the test action, or
 `.reports/` locally. `CI_TEST_COVERAGE=false` disables instrumentation while
 retaining detailed test results. `pnpm lint:ci` writes Biome SARIF into the same
 fresh report directory. The actions validate these outputs before collection.
