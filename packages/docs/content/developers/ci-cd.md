@@ -79,10 +79,13 @@ graph TD
 #### Consolidated CI Reports
 
 The terminal `reports` job waits for repository lint, Node.js checks, the image
-build, and image tests. It publishes one summary and one updated pull request
-comment, with expandable details. Lint and test findings use GitHub annotations.
-Coverage uses GitHub Code Quality when available, otherwise the comment, and is
-also submitted to Codecov.
+build, and image tests. It publishes one Actions summary with expandable details.
+Lint and test findings use GitHub annotations. Coverage uses GitHub Code Quality
+when available and is also submitted to Codecov. Codecov owns coverage comments;
+Common retains coverage in the summary when GitHub Code Quality is unavailable.
+
+The `prelint:ci` script creates the report directory before `lint:ci` runs Biome.
+Both scripts use `CI_REPORTS_DIR` when supplied and `.reports` for local runs.
 
 The separate `CI complete` job waits for every required CI job and reporting.
 It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
