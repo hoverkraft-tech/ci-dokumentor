@@ -62,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - id: generate-docs
-        uses: $/
+        uses: $/.
         with:
           ci-dokumentor-version: ${{ fromJSON(inputs.built-images).cli.tags[0] }}
           source: action.yml
