@@ -90,7 +90,7 @@ Both scripts use `CI_REPORTS_DIR` when supplied and `.reports` for local runs.
 The separate `CI complete` job waits for every required CI job and reporting.
 It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
 can succeed while reporting failed tests; the producer and `CI complete` remain
-failed. Require `CI complete` for merging instead of treating the reporting
+failed. Require the resulting `CI complete / Check jobs` check for merging instead of treating the reporting
 workflow as the overall CI verdict.
 
 `pnpm test:ci` runs the root Vitest projects configuration so workspace coverage

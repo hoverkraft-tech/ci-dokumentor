@@ -123,10 +123,7 @@ jobs:
       - docker
       - test-docker
       - reports
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@cb86863a77462f8837b38ad542b49ab36a825a85 # PR #683 (unreleased)
     permissions: {}
-    steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@23aa1846c8c6d829f321984b6d0252ebc36b01ee # PR #683 (unreleased)
-        with:
-          job-results: ${{ toJSON(needs) }}
+    with:
+      job-results: ${{ toJSON(needs) }}
