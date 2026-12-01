@@ -94,7 +94,7 @@ jobs:
       built-images: ${{ needs.docker.outputs.built-images }}
 
   reports:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@23aa1846c8c6d829f321984b6d0252ebc36b01ee # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@b7ff7e610cedbd0f70cd5d97ec2ed3f2fe5f73ca # PR #683 (unreleased)
     if: always()
     needs:
       - linter
