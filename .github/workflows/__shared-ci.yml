@@ -29,7 +29,7 @@ permissions: {}
 
 jobs:
   linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@23aa1846c8c6d829f321984b6d0252ebc36b01ee # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@438cd28e5a79d5f7c49a54675f34df175b96f5c2 # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -40,7 +40,7 @@ jobs:
       statuses: write
 
   nodejs:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@3ba26a82aae406c87bb99c80dfe46299fc808cbb # PR #624 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@2d41d1305877ae123c0287d950731e1a89da3905 # PR #624 (unreleased)
     permissions:
       contents: read
       id-token: write
@@ -94,7 +94,7 @@ jobs:
       built-images: ${{ needs.docker.outputs.built-images }}
 
   reports:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@b7ff7e610cedbd0f70cd5d97ec2ed3f2fe5f73ca # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@438cd28e5a79d5f7c49a54675f34df175b96f5c2 # PR #683 (unreleased)
     if: always()
     needs:
       - linter
@@ -123,7 +123,7 @@ jobs:
       - docker
       - test-docker
       - reports
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@cb86863a77462f8837b38ad542b49ab36a825a85 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@438cd28e5a79d5f7c49a54675f34df175b96f5c2 # PR #683 (unreleased)
     permissions: {}
     with:
       job-results: ${{ toJSON(needs) }}
