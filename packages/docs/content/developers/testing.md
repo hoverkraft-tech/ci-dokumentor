@@ -74,7 +74,7 @@ beforeEach(() => {
 pnpm test
 
 # Run tests with coverage
-pnpm test:ci
+pnpm exec vitest run --coverage
 
 # Run tests in watch mode (development)
 pnpm nx test core --watch
@@ -101,14 +101,15 @@ pnpm nx test repository-github
 
 ```bash
 # Generate coverage reports
-pnpm test:ci
+pnpm exec vitest run --coverage
 
-# Run without coverage instrumentation while retaining JSON test results
-CI_TEST_COVERAGE=false pnpm test:ci
+# Run without coverage instrumentation
+pnpm exec vitest run
 ```
 
-`pnpm test:ci` writes `.reports/results.json` with test outcomes and coverage.
-CI supplies a fresh `CI_REPORTS_DIR` instead. Coverage remains available in the
+Local coverage uses Vitest's configured reporters. In CI, the shared test action
+selects the Vitest preset, configures a fresh report directory and retains one
+JSON report containing tests and coverage. Coverage remains available in the
 terminal and consolidated CI report.
 
 ## Testing Guidelines
