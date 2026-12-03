@@ -82,8 +82,10 @@ graph TD
 The terminal `reports` job waits for repository lint, Node.js checks, the image
 build, and image tests. It publishes one Actions summary with expandable details.
 Lint and test findings use GitHub annotations. Coverage uses GitHub Code Quality
-when available and is also submitted to Codecov. Codecov owns coverage comments;
-Common retains coverage in the summary when GitHub Code Quality is unavailable.
+when available and is also submitted to Codecov. The consolidated PR comment
+separates tests, lint and coverage, with successful checks collapsed and failures
+visible. Codecov's additional comment is disabled in `codecov.yml`. Coverage totals
+are labelled as merged producer measurements; Codecov may count partial lines differently.
 
 The Node.js actions use the installed Biome and Vitest presets. Vitest is selected
 explicitly to run the root projects configuration; local `pnpm test` uses Nx.
