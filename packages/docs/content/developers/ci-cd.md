@@ -22,6 +22,7 @@ CI Dokumentor uses GitHub Actions for continuous integration and deployment with
 ```yaml
 .github/workflows/
 ├── __shared-ci.yml          # Reusable CI tasks
+├── __checks.yml             # Build, lint and test jobs
 ├── main-ci.yml             # Main branch CI/CD
 ├── release.yml             # Manual and scheduled npm releases
 ├── pull-request-ci.yml     # PR validation
@@ -84,21 +85,24 @@ Lint and test findings use GitHub annotations. Coverage uses GitHub Code Quality
 when available and is also submitted to Codecov. Codecov owns coverage comments;
 Common retains coverage in the summary when GitHub Code Quality is unavailable.
 
-The `prelint:ci` script creates the report directory before `lint:ci` runs Biome.
-Both scripts use `CI_REPORTS_DIR` when supplied and `.reports` for local runs.
+The Node.js actions use the installed Biome and Vitest presets. Vitest is selected
+explicitly to run the root projects configuration; local `pnpm test` uses Nx.
+The presets configure
+native reporters and fresh output directories; no CI-specific package scripts or
+report filenames are needed in this repository.
 
-The separate `CI complete` job waits for every required CI job and reporting.
+The separate `CI complete` job depends on `checks` and `reports`. The checks group
+exports every producer result automatically, including newly added jobs.
 It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
 can succeed while reporting failed tests; the producer and `CI complete` remain
 failed. Require the resulting `CI complete / Check jobs` check for merging instead of treating the reporting
 workflow as the overall CI verdict.
 
-`pnpm test:ci` runs the root Vitest projects configuration so workspace coverage
-is merged by Vitest. Compiled output and type declarations are excluded. It
-writes `results.json`, including the final coverage map, into `CI_REPORTS_DIR`, supplied by the test action, or
-`.reports/` locally. `CI_TEST_COVERAGE=false` disables instrumentation while
-retaining detailed test results. `pnpm lint:ci` writes Biome SARIF into the same
-fresh report directory. The actions validate these outputs before collection.
+The Vitest preset uses the root projects configuration and produces one JSON
+report containing tests and coverage. Compiled output and type declarations stay
+excluded by the project configuration. The Biome preset produces SARIF. The
+actions validate these outputs before collection. For local checks, use
+`pnpm exec vitest run --coverage` and `pnpm lint`.
 
 #### Package Testing Stage
 
@@ -365,7 +369,7 @@ export NODE_ENV=test
 # Run CI commands locally
 pnpm install --frozen-lockfile
 pnpm build
-pnpm test:ci
+pnpm exec vitest run --coverage
 pnpm lint
 ```
 
