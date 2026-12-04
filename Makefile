@@ -54,6 +54,7 @@ docker-build: ## Build Docker image
 
 docker-test: docker-build ## Test the built image with the same Testcontainers suite as CI
 	@mkdir -p .reports/container-image
+	docker build --file docker/Dockerfile --target image-tests --tag ci-dokumentor-tests:local .
 	docker run --rm --user root \
 		-v /var/run/docker.sock:/var/run/docker.sock \
 		-v "$(CURDIR)/tests/container-image:/workspace/image:ro" \
@@ -61,7 +62,7 @@ docker-test: docker-build ## Test the built image with the same Testcontainers s
 		-e TESTED_IMAGE_REF="$$(docker image inspect --format '{{.Id}}' ci-dokumentor:latest)" \
 		-e TEST_JUNIT_REPORT_PATH=/reports/junit.xml \
 		-e HOST_UID="$(shell id -u)" -e HOST_GID="$(shell id -g)" \
-		ghcr.io/hoverkraft-tech/docker-base-images/testcontainers-node:1.0.5@sha256:0a8eabad2b41854803acd0608472ef404b94aa8d8ee29e472cf6e86a1ee53248 \
+		ci-dokumentor-tests:local \
 		--test-timeout=60000 /workspace/image/image.test.js
 
 docker-shell: docker-build ## Open a shell in the Docker image

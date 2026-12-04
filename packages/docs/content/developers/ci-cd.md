@@ -83,7 +83,7 @@ The terminal `reports` job waits for repository lint, Node.js checks, the image
 build, and image tests. It publishes one Actions summary with expandable details.
 Lint and test findings use GitHub annotations. Coverage uses GitHub Code Quality
 when available and is also submitted to Codecov. The consolidated PR comment
-separates tests, lint and coverage, with successful checks collapsed and failures
+separates lint, tests and coverage, with successful checks collapsed and failures
 visible. Codecov's additional comment is disabled in `codecov.yml`. Coverage totals
 are labelled as merged producer measurements; Codecov may count partial lines differently.
 
@@ -104,7 +104,7 @@ The Vitest preset uses the root projects configuration and produces one JSON
 report containing tests and coverage. Compiled output and type declarations stay
 excluded by the project configuration. The Biome preset produces SARIF. The
 actions validate these outputs before collection. For local checks, use
-`pnpm exec vitest run --coverage` and `pnpm lint`.
+`pnpm test:coverage` and `pnpm lint`.
 
 #### Package Testing Stage
 
@@ -371,7 +371,7 @@ export NODE_ENV=test
 # Run CI commands locally
 pnpm install --frozen-lockfile
 pnpm build
-pnpm exec vitest run --coverage
+pnpm test:coverage
 pnpm lint
 ```
 

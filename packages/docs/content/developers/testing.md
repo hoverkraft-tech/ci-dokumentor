@@ -341,6 +341,8 @@ pnpm nx test core --verbose
 ### Container image tests
 
 `make docker-test` builds the image and runs `tests/container-image/image.test.js`.
+The runner comes from the `image-tests` stage in `docker/Dockerfile`; the existing
+Dependabot Docker configuration maintains its image tag and digest.
 The suite runs the built CLI through its entrypoint
 and generates documentation from a small Git fixture. CI calls the shared
 `docker/test-image` action on native amd64 and arm64 runners. The composite action
