@@ -10,10 +10,11 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "nx run-many --target=test --all --parallel --exclude=@ci-dokumentor/source",
-    "all": "pnpm run build && pnpm run lint:fix && pnpm exec vitest run --coverage",
+    "all": "pnpm run build && pnpm run lint:fix && pnpm test:coverage",
     "docs:start": "nx start @ci-dokumentor/docs",
     "docs:serve": "nx serve @ci-dokumentor/docs",
-    "docs:clear": "nx clear @ci-dokumentor/docs"
+    "docs:clear": "nx clear @ci-dokumentor/docs",
+    "test:coverage": "vitest run --coverage"
   },
   "engines": {
     "node": ">=22.12.0"

@@ -1,4 +1,4 @@
-# Run the existing CLI and action smoke tests against the supplied image digest.
+# Run CLI image tests on every published platform and verify the composite action.
 # Successful callers can use validated-images as evidence for image promotion.
 name: Internal - Test Docker image
 
@@ -18,39 +18,36 @@ permissions: {}
 
 jobs:
   docker-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
     outputs:
       validated-images: ${{ inputs.built-images }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
+      actions: read
       contents: read
       packages: read
-    env:
-      IMAGE: ${{ fromJSON(inputs.built-images).cli.images[0] }}
     steps:
-      # Test version command
-      - run: docker run --rm "$IMAGE" --version
-
-      # Test help command
-      - run: docker run --rm "$IMAGE" --help
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      # Test generate command (dry-run) on this repository's action.yml file
-      - run: |
-          docker run --rm \
-          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
-          -u "$(id -u):$(id -g)" \
-          -w "$GITHUB_WORKSPACE" \
-          -e GITHUB_TOKEN \
-          "$IMAGE" \
-          generate \
-          --source "action.yml" \
-          --destination "packages/docs/content/integrations/github-action.md" \
-          --dry-run
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/setup@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
+        with:
+          setup-buildx: "false"
+          oci-registry-username: ${{ github.actor }}
+          oci-registry-password: ${{ github.token }}
+      - name: Test the actual image entrypoint and documentation generation
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
+        with:
+          image: ${{ fromJSON(inputs.built-images).cli.images[0] }}
+          working-directory: tests/container-image
+          platform: ${{ matrix.platform }}
 
   action-test:
     runs-on: ubuntu-latest

@@ -40,7 +40,7 @@ jobs:
       statuses: write
 
   nodejs:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@a52b36c38477c7e8419c6e8ac582bc51df906228 # PR #624 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@d280b8aca959ae12e6580703ac4afa0b6d12aef6 # PR #624 (unreleased)
     permissions:
       contents: read
       id-token: write
@@ -89,6 +89,7 @@ jobs:
     needs: docker
     uses: $/.github/workflows/__test-docker-image.yml
     permissions:
+      actions: read
       contents: read
       packages: read
     with:

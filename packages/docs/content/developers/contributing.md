@@ -50,7 +50,7 @@ These coding standards are the canonical rules contributors and automated agents
 2. **Create** a feature branch: `git checkout -b feature/my-feature`
 3. **Make** your changes following the coding standards
 4. **Add** tests for new functionality
-5. **Run** the full test suite: See [testing.md](./testing.md) for the canonical commands (`pnpm test`, `pnpm exec vitest run --coverage`, using `nx`, and debugging guidance).
+5. **Run** the full test suite: See [testing.md](./testing.md) for the canonical commands (`pnpm test`, `pnpm test:coverage`, using `nx`, and debugging guidance).
 6. **Commit** using conventional commits: `feat: add new feature`
 7. **Push** to your fork and create a pull request
 
