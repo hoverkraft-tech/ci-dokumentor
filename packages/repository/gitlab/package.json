@@ -18,7 +18,7 @@
   "dependencies": {
     "@ci-dokumentor/core": "workspace:*",
     "@ci-dokumentor/repository-git": "workspace:*",
-    "@gitbeaker/rest": "^44.0.5",
+    "@gitbeaker/rest": "^44.1.10",
     "inversify": "^8.3.0"
   }
 }
