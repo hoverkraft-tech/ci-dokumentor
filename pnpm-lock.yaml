@@ -292,8 +292,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@octokit/graphql':
-        specifier: ^9.0.5
-        version: 9.0.5
+        specifier: ^9.0.6
+        version: 9.0.6
       inversify:
         specifier: ^8.3.0
         version: 8.3.0(reflect-metadata@0.2.2)
@@ -307,8 +307,8 @@ importers:
         specifier: workspace:*
         version: link:../git
       '@gitbeaker/rest':
-        specifier: ^44.0.5
-        version: 44.1.5
+        specifier: ^44.1.10
+        version: 44.1.10
       inversify:
         specifier: ^8.3.0
         version: 8.3.0(reflect-metadata@0.2.2)
@@ -982,6 +982,10 @@ packages:
     resolution: {integrity: sha512-Y5tqevQaUAZhhj82BpYMNC1ssvLQTVAfwKdm8iy8qwmhvC2/CpcAu8OC+QEtjM7pMk7knx83u1Qj8gzkicyelw==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/runtime@7.29.15':
+    resolution: {integrity: sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/template@7.29.7':
     resolution: {integrity: sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg==}
     engines: {node: '>=6.9.0'}
@@ -1631,16 +1635,16 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@gitbeaker/core@44.1.5':
-    resolution: {integrity: sha512-z9fsqP+2EKd9d6H3oq0XQyjaJfrtUdKZy0TYJo3kM+1iNLiuONsp49K5k6w+2GYhdggICHtxHu0sF4U6z6hRfw==}
+  '@gitbeaker/core@44.1.10':
+    resolution: {integrity: sha512-nlACyoslKDP8V0NLzEqbS/bgfuRuMcMcJTfoKCJjksSGq/bLygNklXC+LQZKYHyBruxny5qsAmW0KrlrVpZwjA==}
     engines: {node: '>=v24.16.0'}
 
-  '@gitbeaker/requester-utils@44.1.5':
-    resolution: {integrity: sha512-jHOQKQ2lYvpGBWJ7UwdLPAZ7LTRoxDu1QxTRamT4yUGt+k/j+rfhvPFAArDmIHq6cmC5QTxxhaI3Tl90GTj2AA==}
+  '@gitbeaker/requester-utils@44.1.10':
+    resolution: {integrity: sha512-0/UfcKXov2MkmzScDG25RBFmoERu2O0XK2qZvzUalOa7uDhf+lK8lILbSgi81crSFGfPWxxZUYzEftp6yooYiA==}
     engines: {node: '>=v24.16.0'}
 
-  '@gitbeaker/rest@44.1.5':
-    resolution: {integrity: sha512-mOZ70p1pUIIV1OSskWKqx/mXrr2fIbU94wlSvSscVKzhWtptWAnwIs5U/9azn9u650StHkCNZJHBoCTdICwiGw==}
+  '@gitbeaker/rest@44.1.10':
+    resolution: {integrity: sha512-5zN0mHtYccVjL1MgcYmoP+SfbJxO9SJVWB8xSxn12h9FnXL5caU9VdFQ5bBWLCgt1CfyDdm9pJ/yXo8Ry0jOqQ==}
     engines: {node: '>=v24.16.0'}
 
   '@hapi/address@5.1.1':
@@ -2092,12 +2096,12 @@ packages:
     resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
     engines: {node: '>= 20'}
 
-  '@octokit/endpoint@11.0.5':
-    resolution: {integrity: sha512-iXa654H3yFafF/ieHkukfbgWo2rmXD2ceD0ZOtrPhw1bc3FDch1d9N/TNs0FQ1/cIbwb7kspUX8jzIs8nzb9DQ==}
+  '@octokit/endpoint@11.0.6':
+    resolution: {integrity: sha512-H52ocs+dXsxmLtMPqabXz0p+mNWfe5RacpUHq8sB6mJLiMPU6PF/7O0Bl/U8a8WrV1NzWNYpXwZW0zo0BeoT2A==}
     engines: {node: '>= 20'}
 
-  '@octokit/graphql@9.0.5':
-    resolution: {integrity: sha512-bt/hm03LeU6Vy7FwTrkkC9p3XGT/lBwClglMqxBSe5/q0E5CdJTXeAqEI0vlw89/LF/G6tryTIH8HirZ3prMVg==}
+  '@octokit/graphql@9.0.6':
+    resolution: {integrity: sha512-NZuqjuSGn8DEMq4fq/QWhg6DoqGdNOkKPi5R1kZ8Y3k+MqeRopYRSa3hccdHhGP4ISfV8BHv9+YURO4TEkbRWQ==}
     engines: {node: '>= 20'}
 
   '@octokit/openapi-types@29.0.1':
@@ -3552,8 +3556,8 @@ packages:
     resolution: {integrity: sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==}
     engines: {node: '>= 0.6'}
 
-  content-type@3.0.0:
-    resolution: {integrity: sha512-AIi5H6p0xk5uknXcN3/rmhP8jgp69OfSe/JuKiQAFprJ7UGw7mwj7m4XcmDzlrnJDG+cGpphAINGdU3g3g7kDw==}
+  content-type@3.1.1:
+    resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
     engines: {node: '>=22'}
 
   convert-source-map@2.0.0:
@@ -6027,8 +6031,8 @@ packages:
     resolution: {integrity: sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==}
     engines: {node: '>= 0.6'}
 
-  rate-limiter-flexible@11.5.0:
-    resolution: {integrity: sha512-i4+ReS4/nJ+MQgpXLZQH8S5DDRQ8gCI+fJ+jgAExlbJgIP94zczX/1t26XfVVnUoSav+DW2u8lWAMfGnkYot4w==}
+  rate-limiter-flexible@11.6.1:
+    resolution: {integrity: sha512-MADmnFGG80PFl2ibQ++erV/8AMYog7OVZm2g8G+Bya5+OgjVkPRKkOER4VIFzykY2uXsUdl97hYzH6HIdL73Jg==}
 
   raw-body@2.5.3:
     resolution: {integrity: sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==}
@@ -6043,8 +6047,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-fast-compare@3.2.3:
-    resolution: {integrity: sha512-WY9YHI1jjYC5a2lNRfHbeaNVQqiY+mMKWBSw1mPU0FgevlxI6V7izhNYz7Vp5ieFxetuRb6RmihPQxXEzg7oWQ==}
+  react-fast-compare@3.2.4:
+    resolution: {integrity: sha512-YbkgZfjvuokdt6zR8Oki8Bt4QXAZim/9HKSUr5J23GVyX2o8sYD/JlKSFrJvEFIPjotWvkGY7DgUS+udyr8cEw==}
 
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
@@ -8115,6 +8119,8 @@ snapshots:
 
   '@babel/runtime@7.29.14': {}
 
+  '@babel/runtime@7.29.15': {}
+
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -9622,23 +9628,23 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@gitbeaker/core@44.1.5':
+  '@gitbeaker/core@44.1.10':
     dependencies:
-      '@gitbeaker/requester-utils': 44.1.5
+      '@gitbeaker/requester-utils': 44.1.10
       picoquery: 2.5.0
       xcase: 2.0.1
 
-  '@gitbeaker/requester-utils@44.1.5':
+  '@gitbeaker/requester-utils@44.1.10':
     dependencies:
       picomatch: 4.0.7
       picoquery: 2.5.0
-      rate-limiter-flexible: 11.5.0
+      rate-limiter-flexible: 11.6.1
       xcase: 2.0.1
 
-  '@gitbeaker/rest@44.1.5':
+  '@gitbeaker/rest@44.1.10':
     dependencies:
-      '@gitbeaker/core': 44.1.5
-      '@gitbeaker/requester-utils': 44.1.5
+      '@gitbeaker/core': 44.1.10
+      '@gitbeaker/requester-utils': 44.1.10
 
   '@hapi/address@5.1.1':
     dependencies:
@@ -10142,12 +10148,12 @@ snapshots:
 
   '@octokit/auth-token@6.0.0': {}
 
-  '@octokit/endpoint@11.0.5':
+  '@octokit/endpoint@11.0.6':
     dependencies:
       '@octokit/types': 18.0.0
       universal-user-agent: 7.0.3
 
-  '@octokit/graphql@9.0.5':
+  '@octokit/graphql@9.0.6':
     dependencies:
       '@octokit/request': 10.0.16
       '@octokit/types': 18.0.0
@@ -10161,10 +10167,10 @@ snapshots:
 
   '@octokit/request@10.0.16':
     dependencies:
-      '@octokit/endpoint': 11.0.5
+      '@octokit/endpoint': 11.0.6
       '@octokit/request-error': 7.1.2
       '@octokit/types': 18.0.0
-      content-type: 3.0.0
+      content-type: 3.1.1
       json-with-bigint: 3.5.12
       universal-user-agent: 7.0.3
 
@@ -10423,12 +10429,12 @@ snapshots:
 
   '@slorber/react-helmet-async@1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@babel/runtime': 7.29.14
+      '@babel/runtime': 7.29.15
       invariant: 2.2.4
       prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-fast-compare: 3.2.3
+      react-fast-compare: 3.2.4
       shallowequal: 1.1.0
 
   '@slorber/remark-comment@1.0.0':
@@ -11593,7 +11599,7 @@ snapshots:
 
   content-type@1.0.5: {}
 
-  content-type@3.0.0: {}
+  content-type@3.1.1: {}
 
   convert-source-map@2.0.0: {}
 
@@ -12482,7 +12488,7 @@ snapshots:
 
   history@4.10.1:
     dependencies:
-      '@babel/runtime': 7.29.14
+      '@babel/runtime': 7.29.15
       loose-envify: 1.4.0
       resolve-pathname: 3.0.0
       tiny-invariant: 1.3.3
@@ -14562,7 +14568,7 @@ snapshots:
 
   range-parser@1.3.0: {}
 
-  rate-limiter-flexible@11.5.0: {}
+  rate-limiter-flexible@11.6.1: {}
 
   raw-body@2.5.3:
     dependencies:
@@ -14583,7 +14589,7 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-fast-compare@3.2.3: {}
+  react-fast-compare@3.2.4: {}
 
   react-is@16.13.1: {}
 
