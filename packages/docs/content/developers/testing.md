@@ -74,7 +74,7 @@ beforeEach(() => {
 pnpm test
 
 # Run tests with coverage
-pnpm exec vitest run --coverage
+pnpm test:coverage
 
 # Run tests in watch mode (development)
 pnpm nx test core --watch
@@ -101,10 +101,10 @@ pnpm nx test repository-github
 
 ```bash
 # Generate coverage reports
-pnpm exec vitest run --coverage
+pnpm test:coverage
 
 # Run without coverage instrumentation
-pnpm exec vitest run
+pnpm test
 ```
 
 Local coverage uses Vitest's configured reporters. In CI, the shared test action
@@ -337,3 +337,12 @@ pnpm nx test core --verbose
 - [Setup Guide](./setup.md) - Development environment setup
 - [Architecture](./architecture.md) - Understanding the codebase structure
 - [Contributing](./contributing.md) - Contribution guidelines
+
+### Container image tests
+
+`make docker-test` builds the image and runs `tests/container-image/image.test.js`.
+The suite runs the built CLI through its entrypoint
+and generates documentation from a small Git fixture. CI calls the shared
+`docker/test-image` action on native amd64 and arm64 runners. The composite action
+has a separate output-contract check. Image promotion requires all these jobs to
+succeed.

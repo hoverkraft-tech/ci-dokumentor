@@ -33,6 +33,9 @@ build:
 	@pnpm run build
 	$(MAKE) docker-build
 
+test-coverage: ## Run tests with coverage
+	@pnpm test:coverage
+
 test:
 	@pnpm run test
 	$(MAKE) docker-test
@@ -49,17 +52,17 @@ docker-build: ## Build Docker image
 	@docker build -f docker/Dockerfile -t ci-dokumentor:latest .
 	@echo "✅ Docker image built successfully!"
 
-docker-test: docker-build ## Test Docker image functionality
-	@echo "🧪 Testing Docker image..."
-	@echo "Testing --help command:"
-	$(MAKE) docker-run -- --help
-	@echo "Testing generate --help command:"
-	$(MAKE) docker-run -- generate --help
-	@echo "Testing generate --dry-run command:"
-	$(MAKE) docker-run -- "generate --dry-run --source action.yml --repository git"
-	@echo "✅ All tests passed!"
-	@echo "📊 Image information:"
-	@docker images ci-dokumentor:latest --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
+docker-test: docker-build ## Test the built image with the same Testcontainers suite as CI
+	@mkdir -p .reports/container-image
+	docker run --rm --user root \
+		-v /var/run/docker.sock:/var/run/docker.sock \
+		-v "$(CURDIR)/tests/container-image:/workspace/image:ro" \
+		-v "$(CURDIR)/.reports/container-image:/reports" \
+		-e TESTED_IMAGE_REF="$$(docker image inspect --format '{{.Id}}' ci-dokumentor:latest)" \
+		-e TEST_JUNIT_REPORT_PATH=/reports/junit.xml \
+		-e HOST_UID="$(shell id -u)" -e HOST_GID="$(shell id -g)" \
+		ghcr.io/hoverkraft-tech/docker-base-images/testcontainers-node:1.0.5@sha256:0a8eabad2b41854803acd0608472ef404b94aa8d8ee29e472cf6e86a1ee53248 \
+		--test-timeout=60000 /workspace/image/image.test.js
 
 docker-shell: docker-build ## Open a shell in the Docker image
 	@echo "🐳 Opening shell in CI Dokumentor Docker image..."	
