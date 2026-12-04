@@ -22,6 +22,7 @@ CI Dokumentor uses GitHub Actions for continuous integration and deployment with
 ```yaml
 .github/workflows/
 ├── __shared-ci.yml          # Reusable CI tasks
+├── __checks.yml             # Build, lint and test jobs
 ├── main-ci.yml             # Main branch CI/CD
 ├── release.yml             # Manual and scheduled npm releases
 ├── pull-request-ci.yml     # PR validation
@@ -74,7 +75,36 @@ graph TD
 - **Build** - nx build all packages
 - **Test** - Comprehensive test suite with coverage
 - **Security** - Dependency vulnerability scanning
-- **Coverage Report** - Codecov integration
+- **Native reports** - One native JSON report containing tests and coverage across all Vitest workspace projects
+
+#### Consolidated CI Reports
+
+The terminal `reports` job waits for repository lint, Node.js checks, the image
+build, and image tests. It publishes one Actions summary with expandable details.
+Lint and test findings use GitHub annotations. Coverage uses GitHub Code Quality
+when available and is also submitted to Codecov. The consolidated PR comment
+separates lint, tests and coverage, with successful checks collapsed and failures
+visible. Codecov's additional comment is disabled in `codecov.yml`. Coverage totals
+are labelled as merged producer measurements; Codecov may count partial lines differently.
+
+The Node.js actions use the installed Biome and Vitest presets. Vitest is selected
+explicitly to run the root projects configuration; local `pnpm test` uses Nx.
+The presets configure
+native reporters and fresh output directories; no CI-specific package scripts or
+report filenames are needed in this repository.
+
+The separate `CI complete` job depends on `checks` and `reports`. The checks group
+exports every producer result automatically, including newly added jobs.
+It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
+can succeed while reporting failed tests; the producer and `CI complete` remain
+failed. Require the resulting `CI complete / Check jobs` check for merging instead of treating the reporting
+workflow as the overall CI verdict.
+
+The Vitest preset uses the root projects configuration and produces one JSON
+report containing tests and coverage. Compiled output and type declarations stay
+excluded by the project configuration. The Biome preset produces SARIF. The
+actions validate these outputs before collection. For local checks, use
+`pnpm test:coverage` and `pnpm lint`.
 
 #### Package Testing Stage
 
@@ -341,7 +371,7 @@ export NODE_ENV=test
 # Run CI commands locally
 pnpm install --frozen-lockfile
 pnpm build
-pnpm test:ci
+pnpm test:coverage
 pnpm lint
 ```
 
