@@ -40,7 +40,7 @@ jobs:
       statuses: write
 
   nodejs:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@2fe6ff2d59fcaaba7be591df726a1d049edf4f42 # PR #637 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@717dfa7f8ab67d8fbc27888d00995cc499f157f5 # PR #637 (unreleased)
     permissions:
       contents: read
       id-token: write
