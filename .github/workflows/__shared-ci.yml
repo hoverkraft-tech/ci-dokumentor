@@ -44,7 +44,7 @@ jobs:
       candidate-images: ${{ inputs.candidate-images }}
       sign-images: ${{ inputs.sign-images }}
   reports:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/publish-ci-reports.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
     if: always()
     needs: checks
     permissions:
@@ -66,7 +66,7 @@ jobs:
     needs:
       - checks
       - reports
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/check-jobs.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
     permissions: {}
     with:
       job-results: ${{ toJSON(needs) }}
