@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   clean:
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/prune-pull-requests-images-tags.yml@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/prune-pull-requests-images-tags.yml@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
     permissions:
       contents: read
       packages: write
@@ -111,7 +111,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+      - uses: hoverkraft-tech/ci-github-common/actions/create-and-merge-pull-request@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
         with:
           github-token: ${{ steps.generate-token.outputs.token }}
           branch: docs/action-documentation-update
@@ -124,6 +124,6 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+        uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@0f92c1625100ba041012afd61da3a4d2536f37a3 # 3.1.3
         with:
           build-path: packages/docs/build
