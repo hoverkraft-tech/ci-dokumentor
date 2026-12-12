@@ -29,7 +29,7 @@ permissions: {}
 
 jobs:
   linter:
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@ab5ca248ec48a35ec4dff02cb46bfab11b04acf1 # 6.0.1
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@52308636747698203fee514dbb4e74a7a716be77 # 7.0.0
     permissions:
       actions: read
       contents: read
@@ -40,7 +40,7 @@ jobs:
       statuses: write
 
   nodejs:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@0dee2da09aac2f85929cf2646d1e3d5f00c2c2ec # PR #637 (unreleased)
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@4c7e77746d43dc64bee5583b1160593d90b64fe3 # PR #637 (unreleased)
     permissions:
       contents: read
       id-token: write
