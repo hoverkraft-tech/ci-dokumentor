@@ -7,15 +7,14 @@
     "build": "nx run-many --target=build --all --parallel --exclude=@ci-dokumentor/source",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
-    "lint:ci": "biome lint . --reporter=json-pretty --reporter-file=biome-report.json",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "nx run-many --target=test --all --parallel --exclude=@ci-dokumentor/source",
-    "test:ci": "nx run-many --target=test --all --parallel --exclude=@ci-dokumentor/source --coverage",
-    "all": "pnpm run build && pnpm run lint:fix && pnpm run test:ci",
+    "all": "pnpm run build && pnpm run lint:fix && pnpm test:coverage",
     "docs:start": "nx start @ci-dokumentor/docs",
     "docs:serve": "nx serve @ci-dokumentor/docs",
-    "docs:clear": "nx clear @ci-dokumentor/docs"
+    "docs:clear": "nx clear @ci-dokumentor/docs",
+    "test:coverage": "vitest run --coverage"
   },
   "engines": {
     "node": ">=22.12.0"
