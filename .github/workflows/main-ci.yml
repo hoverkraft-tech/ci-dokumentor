@@ -125,6 +125,6 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@bf24f894f60a3def62a8750f3964d05acb052c11 # 3.1.2
+        uses: hoverkraft-tech/ci-github-publish/actions/deploy/github-pages@9ab156fa0791c10ab8f27f50c28c69bdb664bdcc # 3.1.4
         with:
           build-path: packages/docs/build
