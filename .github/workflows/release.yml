@@ -36,7 +36,8 @@ jobs:
 
   validate:
     needs: prepare
-    if: needs.prepare.outputs.status == 'ready'
+    # Keep the weekly checks even when there is nothing to publish.
+    if: needs.prepare.outputs.status == 'ready' || (github.event_name == 'schedule' && needs.prepare.outputs.status == 'no-changes')
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
       actions: read
@@ -47,15 +48,16 @@ jobs:
       security-events: write
       id-token: write
       statuses: write
-      issues: write
+      issues: read
       code-quality: write
 
     with:
       sign-images: true
-      candidate-images: true
+      candidate-images: ${{ needs.prepare.outputs.status == 'ready' }}
 
   promote:
-    needs: validate
+    needs: [prepare, validate]
+    if: needs.prepare.outputs.status == 'ready'
     uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
     permissions:
       actions: read
