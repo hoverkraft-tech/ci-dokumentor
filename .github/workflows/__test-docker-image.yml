@@ -37,13 +37,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/setup@d71f125878fff56e3157046c05649ae9c9033503 # PR #1003 (unreleased)
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/setup@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
         with:
           setup-buildx: "false"
           oci-registry-username: ${{ github.actor }}
           oci-registry-password: ${{ github.token }}
       - name: Test the actual image entrypoint and documentation generation
-        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@d71f125878fff56e3157046c05649ae9c9033503 # PR #1003 (unreleased)
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
         with:
           image: ${{ fromJSON(inputs.built-images).cli.images[0] }}
           working-directory: tests/container-image
