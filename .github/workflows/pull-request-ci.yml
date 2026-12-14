@@ -20,7 +20,7 @@ jobs:
       attestations: write
       contents: read
       id-token: write
-      issues: write
+      issues: read
       packages: write
       pull-requests: write
       security-events: write

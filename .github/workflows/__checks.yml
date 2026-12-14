@@ -33,22 +33,19 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: write
       packages: read
-      pull-requests: write
       security-events: write
       statuses: write
 
   nodejs:
     uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/continuous-integration.yml@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
     permissions:
-      contents: read
-      id-token: write
-      packages: read
-      pull-requests: write
-      security-events: write
       actions: read
+      contents: read
+      packages: read
+      security-events: write
     with:
+      code-ql: javascript-typescript
       test: '{"engine":"vitest"}'
       package: >-
         {"tests": "test \"$(ci-dokumentor --version)\" = \"$PACKAGE_VERSION\"\nci-dokumentor --help\ncd \"$GITHUB_WORKSPACE\"\nci-dokumentor generate --source

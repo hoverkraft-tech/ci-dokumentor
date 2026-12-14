@@ -27,13 +27,14 @@ jobs:
       images: '["cli"]'
 
   ci:
+    if: github.event_name != 'schedule'
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
       actions: read
       attestations: write
       contents: read
       id-token: write
-      issues: write
+      issues: read
       packages: write
       pull-requests: write
       security-events: write
@@ -43,7 +44,6 @@ jobs:
       sign-images: true
 
   docs:
-    if: github.event_name != 'schedule'
     needs: ci
     runs-on: ubuntu-latest
     permissions:
