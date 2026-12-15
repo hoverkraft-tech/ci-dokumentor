@@ -11,8 +11,9 @@ or workflow manifest for a [Component Guide](#component-guide).
 ## Repository Catalog
 
 For a repository with several actions or reusable workflows, place one pair of
-markers per section on separate lines in the root `README.md`. The order of the
-markers determines the order of the sections. Keep prerequisites and
+markers per section on separate lines in the root `README.md`. CI Dokumentor
+ignores spaces and tabs around each marker and removes them when updating the
+section. Marker order determines section order. Keep prerequisites and
 project-specific links outside the markers.
 
 ```markdown

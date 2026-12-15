@@ -234,14 +234,20 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
       expect(readFileSync(join(rootPath, "README.md"), "utf8")).toBe(input);
     });
 
-    it("preserves CRLF and an unterminated final line around an empty catalog", async () => {
-      const input =
-        "Résumé\r\n<!-- workflows:start -->\r\nStale\r\n<!-- workflows:end -->\r\nFooter";
-      write("README.md", input);
+    it("recognizes padded markers and preserves CRLF and the unterminated final line", async () => {
+      // Arrange
+      write(
+        "README.md",
+        "Résumé\r\n  <!-- workflows:start --> \r\nStale\r\n\t<!-- workflows:end -->  \r\nFooter",
+      );
 
+      // Act
       const readme = await generate();
 
-      expect(readme).toBe(input.replace("Stale\r\n", ""));
+      // Assert
+      expect(readme).toBe(
+        "Résumé\r\n<!-- workflows:start -->\r\n<!-- workflows:end -->\r\nFooter",
+      );
     });
 
     it("rejects an incomplete marker pair without truncating the README", async () => {
