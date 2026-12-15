@@ -1,16 +1,21 @@
+import { join } from "node:path";
 import {
-  type RepositoryInfo,
+  FILE_READER_ADAPTER_IDENTIFIER,
+  type FormatterAdapter,
   ReadableContent,
+  type ReaderAdapter,
+  type RepositoryInfo,
   type RepositoryProvider,
   type SectionGenerationPayload,
   type SectionGeneratorAdapter,
-  type SectionOptions,
-  type FormatterAdapter,
   SectionIdentifier,
+  type SectionOptions,
 } from "@ci-dokumentor/core";
-import { injectable } from "inversify";
+import { inject, injectable } from "inversify";
 import type { GitHubActionsManifest } from "../github-actions-parser.js";
 import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
+
+const BADGES_FILE = ".github/readme-badges.json";
 
 type Badge = { label: string; url: string };
 type LinkedBadge = { url?: string; badge: Badge };
@@ -27,6 +32,13 @@ export class BadgesSectionGenerator
 {
   private extraBadges?: LinkedBadge[];
 
+  constructor(
+    @inject(FILE_READER_ADAPTER_IDENTIFIER)
+    private readonly reader: ReaderAdapter,
+  ) {
+    super();
+  }
+
   getSectionIdentifier(): SectionIdentifier {
     return SectionIdentifier.Badges;
   }
@@ -35,8 +47,7 @@ export class BadgesSectionGenerator
     return {
       extraBadges: {
         flags: "--extra-badges <badges>",
-        description:
-          "Additional badges to include as JSON array of objects with label, url, and linkUrl properties",
+        description: `JSON array of extra badges. Overrides ${BADGES_FILE}. Use [] for built-in badges only.`,
       },
     };
   }
@@ -44,68 +55,9 @@ export class BadgesSectionGenerator
   override setSectionOptions({
     extraBadges,
   }: Partial<BadgesSectionOptions>): void {
-    if (!extraBadges) {
-      return;
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(extraBadges);
-    } catch (error: unknown) {
-      // Improve the error message to help users who pass multiline JSON through GitHub Actions inputs
-      const hint =
-        "When using this option in GitHub Actions, ensure the JSON is passed as a single argument or encode it (e.g. base64).";
-      const maybeError = error as { message?: unknown } | undefined;
-      const message =
-        maybeError && typeof maybeError.message === "string"
-          ? maybeError.message
-          : "Failed to parse extra badges JSON.";
-      throw new Error(
-        [message, hint]
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .join(". "),
-        { cause: error },
-      );
-    }
-
-    if (!Array.isArray(parsed)) {
-      throw new Error(
-        "The extra badges option must be a JSON array of badge objects.",
-      );
-    }
-
-    this.extraBadges = parsed.map((badge) => {
-      // Determine the badge label
-      const badgeLabel = badge.label;
-      if (!badgeLabel || typeof badgeLabel !== "string") {
-        throw new Error(
-          "Badge must have a label property for the badge label.",
-        );
-      }
-
-      // Determine the badge image URL (shields.io URL)
-      const badgeImageUrl = badge.url;
-      if (!badgeImageUrl || typeof badgeImageUrl !== "string") {
-        throw new Error(
-          "Badge must have a url property for the badge image URL.",
-        );
-      }
-
-      // Determine the link URL (where clicking the badge should go)
-      const linkUrl = badge.linkUrl;
-      if (linkUrl !== undefined && typeof linkUrl !== "string") {
-        throw new Error("Badge linkUrl property must be a string if provided.");
-      }
-
-      return {
-        url: linkUrl,
-        badge: {
-          label: badgeLabel,
-          url: badgeImageUrl,
-        },
-      };
-    });
+    this.extraBadges = extraBadges
+      ? this.parseBadges(extraBadges, "--extra-badges")
+      : undefined;
   }
 
   async generateSection({
@@ -123,18 +75,58 @@ export class BadgesSectionGenerator
     manifest: GitHubActionsManifest | RepositoryInfo,
     repositoryProvider: RepositoryProvider,
   ): Promise<LinkedBadge[]> {
-    const badges = [
+    const extras =
+      this.extraBadges ?? (await this.readBadgeFile(repositoryProvider));
+    return [
       ...(await this.getDistributionBadges(manifest, repositoryProvider)),
       ...(await this.getComplianceBadges(repositoryProvider)),
       ...(await this.getCommunityBadges(repositoryProvider)),
+      ...extras,
     ];
+  }
 
-    // Add extra badges if provided
-    if (this.extraBadges && this.extraBadges.length > 0) {
-      badges.push(...this.extraBadges);
+  private async readBadgeFile(
+    provider: RepositoryProvider,
+  ): Promise<LinkedBadge[]> {
+    const { rootDir } = await provider.getRepositoryInfo();
+    const path = join(rootDir, BADGES_FILE);
+    if (!this.reader.resourceExists(path)) {
+      return [];
     }
 
-    return badges;
+    const content = await this.reader.readResource(path);
+    return this.parseBadges(content.toString(), BADGES_FILE);
+  }
+
+  private parseBadges(json: string, source: string): LinkedBadge[] {
+    let entries: unknown;
+    try {
+      entries = JSON.parse(json);
+    } catch (error) {
+      throw new Error(`Invalid JSON in ${source}. Expected a badge array.`, {
+        cause: error,
+      });
+    }
+
+    if (!Array.isArray(entries)) {
+      throw new Error(`${source} must be a JSON array of badge objects.`);
+    }
+
+    return entries.map((entry, index) => {
+      const { label, url, linkUrl } = entry ?? {};
+      const location = `${source}[${index}]`;
+      if (typeof label !== "string" || !label.trim()) {
+        throw new Error(`${location}.label must be a non-empty string.`);
+      }
+      if (typeof url !== "string" || !url.trim()) {
+        throw new Error(`${location}.url must be a non-empty string.`);
+      }
+      if (linkUrl !== undefined && typeof linkUrl !== "string") {
+        throw new Error(`${location}.linkUrl must be a string.`);
+      }
+
+      return { url: linkUrl, badge: { label, url } };
+    });
   }
 
   private async getDistributionBadges(
