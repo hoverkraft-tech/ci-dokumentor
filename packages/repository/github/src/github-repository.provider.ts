@@ -111,6 +111,19 @@ export class GitHubRepositoryProvider extends AbstractRepositoryProvider<GitHubR
     return this.gitRepositoryProvider.getRepositoryInfo();
   }
 
+  getDescription(): Promise<string | undefined> {
+    return this.getCached("description", async () => {
+      const { repository } = await this.graphqlQuery<{
+        repository: { description: string | null };
+      }>(`query getDescription($owner: String!, $repo: String!) {
+        repository(owner: $owner, name: $repo) {
+          description
+        }
+      }`);
+      return repository.description?.trim() || undefined;
+    });
+  }
+
   protected async fetchLogo(): Promise<string | undefined> {
     const possibleLogoPaths = [
       ".github/logo.png",

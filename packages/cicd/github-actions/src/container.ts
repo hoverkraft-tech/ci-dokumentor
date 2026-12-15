@@ -65,6 +65,7 @@ export function initContainer(
   for (const section of [
     HeaderSectionGenerator,
     BadgesSectionGenerator,
+    OverviewSectionGenerator,
     ContributingSectionGenerator,
     SecuritySectionGenerator,
     LicenseSectionGenerator,

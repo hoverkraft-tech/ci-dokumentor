@@ -17,7 +17,10 @@ import {
   type FormatterAdapter,
 } from "@ci-dokumentor/core";
 import { GitRepositoryProvider } from "@ci-dokumentor/repository-git";
-import { sanitizeSnapshotContent } from "@ci-dokumentor/core/tests";
+import {
+  RepositoryProviderMockFactory,
+  sanitizeSnapshotContent,
+} from "@ci-dokumentor/core/tests";
 import { initTestContainer } from "./container.js";
 import { GitHubActionsGeneratorAdapter } from "./github-actions-generator.adapter.js";
 
@@ -154,6 +157,46 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
       expect(await generate()).toBe(readme);
       expect(readme).toContain("[![Release]");
       expect(readme).not.toContain("Marketplace");
+    });
+
+    it("refreshes the marked overview from About and removes it when cleared", async () => {
+      // Arrange
+      write(
+        "README.md",
+        "# Project\n\n<!-- overview:start -->\nOld text\n<!-- overview:end -->\n\nManual notes.\n",
+      );
+      repositoryProvider = RepositoryProviderMockFactory.create({
+        getRepositoryInfo: await repositoryProvider.getRepositoryInfo(),
+      });
+      repositoryProvider.getDescription = vi
+        .fn<() => Promise<string | undefined>>()
+        .mockResolvedValueOnce("CI for Go modules.")
+        .mockResolvedValueOnce(undefined);
+
+      // Act
+      const readme = await generate();
+      const cleared = await generate();
+
+      // Assert
+      expect(readme).toBe(
+        "# Project\n\n<!-- overview:start -->\n\n## Overview\n\nCI for Go modules.\n\n<!-- overview:end -->\n\nManual notes.\n",
+      );
+      expect(cleared).toBe(
+        "# Project\n\n<!-- overview:start -->\n<!-- overview:end -->\n\nManual notes.\n",
+      );
+    });
+
+    it("keeps the previous overview when About is unavailable", async () => {
+      // Arrange
+      const input =
+        "<!-- overview:start -->\nOld text\n<!-- overview:end -->\n";
+      write("README.md", input);
+
+      // Act & Assert
+      await expect(generate()).rejects.toThrow(
+        "cannot read the About description",
+      );
+      expect(readFileSync(join(rootPath, "README.md"), "utf8")).toBe(input);
     });
 
     it("preserves CRLF and an unterminated final line around an empty catalog", async () => {

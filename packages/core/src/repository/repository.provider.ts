@@ -66,6 +66,9 @@ export interface RepositoryProvider<
    */
   getRepositoryInfo(): Promise<RepositoryInfo>;
 
+  /** Read the project description when the repository host provides one. */
+  getDescription?(): Promise<string | undefined>;
+
   /**
    * Get repository logo URI
    * @returns Promise<string | undefined> logo URI or undefined if not available

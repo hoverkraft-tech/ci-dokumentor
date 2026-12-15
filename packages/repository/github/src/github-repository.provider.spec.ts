@@ -192,6 +192,26 @@ describe("GitHubRepositoryProvider", () => {
     });
   });
 
+  describe("getDescription", () => {
+    it.each([
+      ["Tools for CI.", "Tools for CI."],
+      [null, undefined],
+      ["  ", undefined],
+    ])("reads the About description %j", async (description, expected) => {
+      // Arrange
+      mockGitRepositoryService.getRepositoryInfo.mockResolvedValue(
+        RepositoryInfoMockFactory.create(),
+      );
+      graphqlMock.mockResolvedValue({ repository: { description } });
+
+      // Act
+      const result = await gitHubRepositoryProvider.getDescription();
+
+      // Assert
+      expect(result).toBe(expected);
+    });
+  });
+
   describe("getLogo", () => {
     it("should return file uri when logo exists in .github", async () => {
       // Arrange
