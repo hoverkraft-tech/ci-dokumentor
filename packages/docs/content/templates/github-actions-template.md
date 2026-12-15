@@ -9,8 +9,9 @@ This template provides all available documentation sections for GitHub Actions. 
 ## Repository catalog
 
 For a repository with several actions or reusable workflows, place one pair of
-markers per section on separate lines in the root `README.md`. Keep the
-introduction, prerequisites and project-specific links outside the markers.
+markers per section on separate lines in the root `README.md`. The order of the
+markers determines the order of the sections. Keep the introduction, prerequisites
+and project-specific links outside the markers.
 
 ```markdown
 <!-- header:start -->
@@ -19,11 +20,11 @@ introduction, prerequisites and project-specific links outside the markers.
 <!-- badges:start -->
 <!-- badges:end -->
 
-<!-- actions:start -->
-<!-- actions:end -->
-
 <!-- workflows:start -->
 <!-- workflows:end -->
+
+<!-- actions:start -->
+<!-- actions:end -->
 
 <!-- contributing:start -->
 <!-- contributing:end -->
@@ -50,8 +51,8 @@ nested sections stop generation before `README.md` is written.
 - `header` generates a level-one heading and the repository logo when available.
   Move an existing `# Project title` inside the markers to keep its spelling.
   Empty markers use the repository name. GitHub's automatic social card is omitted.
-- `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
 - `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
+- `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
 - Entries link to the component guide and use the manifest name and first
   sentence of its description. Describe a workflow in its opening YAML comments.
 - Paths under `internal`, `node_modules` or `dist` and names starting with an
