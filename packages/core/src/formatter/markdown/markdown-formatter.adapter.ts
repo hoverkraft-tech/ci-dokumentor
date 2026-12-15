@@ -148,9 +148,8 @@ export class MarkdownFormatterAdapter implements FormatterAdapter {
         result = result.append(` align="${options.align}"`);
       }
 
-      result = result.append(` alt="`, altText.escape(["[", "]"]), `" />`);
-
-      return result;
+      const label = altText.htmlEscape().replace(/"/g, "&quot;");
+      return result.append(' alt="', label, '" />');
     }
 
     return new ReadableContent("![").append(

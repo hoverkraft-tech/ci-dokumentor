@@ -445,7 +445,7 @@ export class ReadableContent {
       const part = this.buffer[i];
       if (part === 0x26 || part === 0x3c || part === 0x3e) {
         if (i > last) {
-          result = result.append(this.slice(last, i));
+          result = result.append(this.sliceBytes(last, i));
         }
         if (part === 0x26) {
           result = result.append("&amp;");
@@ -459,7 +459,7 @@ export class ReadableContent {
     }
 
     if (last < this.buffer.length) {
-      result = result.append(this.slice(last));
+      result = result.append(this.sliceBytes(last));
     }
 
     return result;

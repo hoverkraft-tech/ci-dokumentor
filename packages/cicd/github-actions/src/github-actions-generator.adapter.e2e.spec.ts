@@ -160,6 +160,7 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
       expect(readme).toContain(example);
       expect(readme).toContain("<!-- header:start -->\n\n# Project 🚀\n");
       expect(readme).toContain('<img src=".github/logo.svg"');
+      expect(readme).toContain('alt="Logo for Project 🚀"');
       expect(readme).not.toContain("Old logo");
       expect(await generate()).toBe(readme);
       expect(readme).toContain("[![Release]");

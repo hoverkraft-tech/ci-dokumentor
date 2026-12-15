@@ -674,12 +674,12 @@ end
           '<img src="https://example.com/image.png" align="center" alt="Alternative Text" />',
       },
       {
-        desc: "both",
-        alt: new ReadableContent("Alternative Text"),
+        desc: "width, alignment and special characters in the label",
+        alt: new ReadableContent('Café & "Tools" [CI]'),
         url: new ReadableContent("https://example.com/image.png"),
         options: { width: "300px", align: "center" },
         expected:
-          '<img src="https://example.com/image.png" width="300px" align="center" alt="Alternative Text" />',
+          '<img src="https://example.com/image.png" width="300px" align="center" alt="Café &amp; &quot;Tools&quot; [CI]" />',
       },
     ])("should format image ($desc)", ({ alt, url, options, expected }) => {
       const result = adapter.image(
