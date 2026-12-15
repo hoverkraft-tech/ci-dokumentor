@@ -1,13 +1,13 @@
 import { basename } from "node:path";
 import {
   AbstractGeneratorAdapter,
-  type RepositoryInfo,
   type GeneratorAdapter,
+  type RepositoryInfo,
   type SectionGeneratorAdapter,
   type SectionOptionsDescriptors,
 } from "@ci-dokumentor/core";
-import { RepositoryCatalogGenerator } from "./catalog/repository-catalog-generator.js";
 import { inject, multiInject } from "inversify";
+import { RepositoryCatalogGenerator } from "./catalog/repository-catalog-generator.js";
 import {
   type GitHubActionsManifest,
   GitHubActionsParser,
@@ -63,8 +63,11 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
     return this.gitHubActionsParser.getDocumentationPath(source);
   }
 
-  override getSupportedSections(): string[] {
-    return Object.keys(this.getSectionsOptions());
+  override getSupportedSections(source?: string): string[] {
+    if (!source) return Object.keys(this.getSectionsOptions());
+    return basename(source) === "README.md"
+      ? [...this.catalog.generators.keys()]
+      : super.getSupportedSections();
   }
 
   override getSectionsOptions(): Record<string, SectionOptionsDescriptors> {

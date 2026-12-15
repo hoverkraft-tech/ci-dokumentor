@@ -480,6 +480,20 @@ jobs:
   });
 
   describe("file support validation", () => {
+    it("offers only the sections supported by the selected GitHub source", () => {
+      // Act
+      const catalog =
+        gitHubActionsGeneratorAdapter.getSupportedSections("README.md");
+      const component =
+        gitHubActionsGeneratorAdapter.getSupportedSections("action.yml");
+
+      // Assert
+      expect(catalog).toContain("workflows");
+      expect(catalog).not.toContain("inputs");
+      expect(component).toContain("inputs");
+      expect(component).not.toContain("actions");
+    });
+
     it("should correctly identify supported GitHub Action files", () => {
       const actionFiles = ["action.yml", "action.yaml"];
 

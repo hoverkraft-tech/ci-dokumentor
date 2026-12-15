@@ -105,7 +105,7 @@ Interface for CI/CD platform adapters:
 interface GeneratorAdapter {
   getPlatformName(): string;
 
-  getSupportedSections(): string[];
+  getSupportedSections(source?: string): string[];
 
   supportsSource(source: string): boolean;
 

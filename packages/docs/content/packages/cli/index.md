@@ -492,7 +492,12 @@ ci-dokumentor generate --source "*.yml" --concurrency 1
 
 #### Section Configuration
 
-The CLI supports including/excluding specific documentation sections:
+Use `--include-sections` or `--exclude-sections` with comma-separated section names.
+Each name must apply to at least one source. The CLI checks the names before writing any files.
+
+For example, `--include-sections actions,inputs` updates the action list in a repository
+catalog and the inputs in an action guide. With just `action.yml` as the source,
+`actions` is invalid because only a catalog can list actions.
 
 **Common Sections (varies by platform):**
 
@@ -502,8 +507,6 @@ The CLI supports including/excluding specific documentation sections:
 - `outputs` - Output values
 - `usage` - Usage examples
 - `examples` - Code examples
-
-Use `ci-dokumentor generate --help` with a source file to see all available sections and platform-specific options.
 
 **Section-Specific Options:**
 

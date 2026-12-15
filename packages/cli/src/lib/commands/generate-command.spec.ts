@@ -1,15 +1,15 @@
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeEach,
-  afterEach,
-  type Mocked,
-} from "vitest";
 import { LinkFormat } from "@ci-dokumentor/core";
-import type { GenerateDocumentationUseCase } from "../usecases/generate-documentation.usecase.js";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mocked,
+  vi,
+} from "vitest";
 import { CommandTester } from "../../../__tests__/command-tester.js";
+import type { GenerateDocumentationUseCase } from "../usecases/generate-documentation.usecase.js";
 import { GenerateCommand } from "./generate-command.js";
 
 describe("GenerateCommand", () => {
@@ -37,15 +37,6 @@ describe("GenerateCommand", () => {
         .mockReturnValue(["github-actions"]) as Mocked<
         GenerateDocumentationUseCase["getSupportedCicdPlatforms"]
       >,
-      getSupportedSections: vi
-        .fn()
-        .mockReturnValue([
-          "header",
-          "overview",
-          "usage",
-          "inputs",
-          "outputs",
-        ]) as Mocked<GenerateDocumentationUseCase["getSupportedSections"]>,
       getRepositorySupportedOptions: vi.fn().mockResolvedValue([]) as Mocked<
         GenerateDocumentationUseCase["getRepositorySupportedOptions"]
       >,
@@ -442,45 +433,6 @@ describe("GenerateCommand", () => {
         outputFormat: undefined,
         sections: {},
         formatterOptions: { linkFormat: LinkFormat.Auto },
-        concurrency: 5,
-      });
-    });
-
-    it("preAction should set section choices", async () => {
-      // Arrange - mock supported sections via service mocks
-      mockGenerateDocumentationUseCase.getSupportedSections.mockReturnValue([
-        "header",
-        "overview",
-      ]);
-
-      // Act - parse with the dynamically added option and a valid section
-      const args = [
-        "--source",
-        "./test-source",
-        "--include-sections",
-        "header",
-      ];
-
-      await commandTester.test(args);
-
-      expect(commandTester.getLoggerService().error).not.toHaveBeenCalled();
-      expect(commandTester.getLoggerService().debug).not.toHaveBeenCalled();
-      expect(commandTester.getLoggerService().warn).not.toHaveBeenCalled();
-
-      // Assert - dynamic option was added and use case executed
-      expect(
-        mockGenerateDocumentationUseCase.getSupportedSections,
-      ).toHaveBeenCalled();
-
-      expect(mockGenerateDocumentationUseCase.execute).toHaveBeenCalledWith({
-        source: ["./test-source"],
-        destination: undefined,
-        dryRun: false,
-        outputFormat: undefined,
-        sections: {
-          includeSections: ["header"],
-        },
-        formatterOptions: { linkFormat: "auto" },
         concurrency: 5,
       });
     });

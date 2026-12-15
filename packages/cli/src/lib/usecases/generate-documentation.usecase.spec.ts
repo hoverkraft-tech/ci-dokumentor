@@ -153,21 +153,21 @@ describe("GenerateDocumentationUseCase", () => {
       expect(adapterMock.getSupportedSections).toHaveBeenCalled();
     });
 
-    it("auto-detects adapter from source and returns sections", () => {
-      const adapterMock = GeneratorAdapterMockFactory.create({
-        getSupportedSections: ["a", "b"],
-      });
-      mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(adapterMock);
-
-      const result = generateDocumentationUseCase.getSupportedSections({
-        source: "./action.yml",
-      });
-
-      expect(result).toEqual(["a", "b"]);
-      expect(mockGeneratorService.autoDetectCicdAdapter).toHaveBeenCalledWith(
-        "./action.yml",
+    it("combines the sections supported by all resolved sources", () => {
+      // Arrange
+      const adapter = GeneratorAdapterMockFactory.create();
+      adapter.getSupportedSections.mockImplementation((source) =>
+        source === "README.md" ? ["badges", "actions"] : ["badges", "inputs"],
       );
-      expect(adapterMock.getSupportedSections).toHaveBeenCalled();
+      mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(adapter);
+
+      // Act
+      const result = generateDocumentationUseCase.getSupportedSections({
+        source: ["actions/build/action.yml", "README.md"],
+      });
+
+      // Assert
+      expect(result).toEqual(["badges", "inputs", "actions"]);
     });
 
     it("returns undefined when no adapter is found", () => {
@@ -184,6 +184,34 @@ describe("GenerateDocumentationUseCase", () => {
   });
 
   describe("execute", () => {
+    it.each(["includeSections", "excludeSections"] as const)(
+      "rejects unsupported %s before writing any guide",
+      async (option) => {
+        // Arrange
+        const adapter = GeneratorAdapterMockFactory.create({
+          getSupportedSections: ["badges", "inputs"],
+        });
+        mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(adapter);
+
+        // Act
+        const result = generateDocumentationUseCase.execute({
+          source: "./action.yml",
+          sections: { [option]: ["badges", "actions"] },
+          outputFormat: "text",
+          dryRun: false,
+          formatterOptions: { linkFormat: LinkFormat.Auto },
+        });
+
+        // Assert
+        await expect(result).rejects.toThrow(
+          /action\.yml.*actions.*badges, inputs/,
+        );
+        expect(
+          mockGeneratorService.generateDocumentationForPlatform,
+        ).not.toHaveBeenCalled();
+      },
+    );
+
     it.each([
       {
         sources: ["action.yml", "./README.md"],
