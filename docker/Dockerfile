@@ -1,6 +1,6 @@
 # Multi-stage build: build & pack then install globally in a minimal runtime image
 # Dependabot maintains this runner alongside the production base images.
-FROM ghcr.io/hoverkraft-tech/docker-base-images/testcontainers-node:1.0.5@sha256:0a8eabad2b41854803acd0608472ef404b94aa8d8ee29e472cf6e86a1ee53248 AS image-tests
+FROM ghcr.io/hoverkraft-tech/docker-base-images/testcontainers-node:1.1.0@sha256:b3f3595f681b500d8d4c2c21c11186a26b9a4ed0a39ebd89ca484c19ab514d7c AS image-tests
 
 FROM node:26-alpine AS builder
 
