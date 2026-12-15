@@ -62,19 +62,12 @@ jobs:
           artifact-ids: ${{ needs.ci.outputs.build-artifact-id }}
           path: /
 
-      - name: Load README badges
-        id: badges
-        run: |
-          badges=$(jq -ce . .github/readme-badges.json)
-          echo "badges=$badges" >> "$GITHUB_OUTPUT"
-
       - id: generate-readme
         uses: $/.
         with:
           ci-dokumentor-version: ${{ needs.ci.outputs.image-tag }}
           source: action.yml
           exclude-sections: header,usage,inputs,outputs,secrets
-          extra-badges: ${{ steps.badges.outputs.badges }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - id: generate-docs

@@ -368,7 +368,7 @@ Depending on the detected or specified platform, additional options may be avail
 
 **GitHub Actions Platform:**
 
-- `--extra-badges <badges>` - Additional badges to include as JSON array of badge objects
+- `--extra-badges <badges>` - Override [the repository badge file](#extra-badges-configuration) with a JSON array
 - `--version <version>` - Version identifier for usage examples (tag, branch, commit SHA)
 - `--github-token <token>` - GitHub token for API access (env: `GITHUB_TOKEN`)
 
@@ -417,54 +417,34 @@ ci-dokumentor generate --source ./actions/action.yml --dry-run
 
 # Process multiple files with custom concurrency
 ci-dokumentor generate --source "*.yml" --concurrency 10
-
-# Add custom badges to the badges section
-ci-dokumentor generate --source ./actions/action.yml --extra-badges '[
-  {
-    "label": "Coverage",
-    "url": "https://img.shields.io/badge/coverage-90%25-green",
-  },
-  {
-    "label": "Build Status",
-    "url": "https://img.shields.io/github/actions/workflow/status/owner/repo/ci.yml",
-    "linkUrl": "https://github.com/owner/repo/actions"
-  }
-]'
 ```
 
 #### Extra Badges Configuration
 
-The `--extra-badges` option allows you to add custom badges to the badges section alongside the automatically generated ones. This is useful for adding coverage badges, build status from external CI systems, or other custom indicators.
+Save a JSON array in `.github/readme-badges.json` at the repository root.
+The CLI and GitHub Action append these badges in order after the built-in badges
+when generating the `badges` section of a catalog, action or reusable workflow.
+Without a file, only the built-in badges appear.
 
-**Badge Object Format:**
-
-Each badge object must include:
-
-- `label` (string) - The display text for the badge
-- `url` (string) - The badge image URL (typically from shields.io or CI/CD platform)
-- `linkUrl` (string) - (optional) The URL to navigate to when the badge is clicked
-
-**JSON Format:**
-
-The badges must be provided as a JSON array. You can format it across multiple lines for readability:
-
-```bash
-ci-dokumentor generate --source action.yml --extra-badges '[
+```json
+[
   {
-    "label": "My Badge",
-    "url": "https://img.shields.io/badge/my-badge-blue",
-    "linkUrl": "https://example.com"
+    "label": "Build status",
+    "url": "https://img.shields.io/github/actions/workflow/status/owner/repo/ci.yml",
+    "linkUrl": "https://github.com/owner/repo/actions/workflows/ci.yml"
   }
-]'
+]
 ```
 
-**Common Use Cases:**
+Each badge needs a `label` for the image's alt text and a `url` for the image.
+Omit `linkUrl` to display the image without a link.
 
-- Code coverage badges from external services
-- Build status from non-GitHub CI systems
-- Quality metrics (code quality, security scores)
-- Version badges from package registries
-- Custom project status indicators
+To replace the file for one run, pass a JSON array to `--extra-badges` or the
+GitHub Action's `extra-badges` input. Use `[]` to keep only the built-in badges.
+
+```bash
+ci-dokumentor generate --source action.yml --extra-badges '[]'
+```
 
 #### Multiple files
 
@@ -529,7 +509,7 @@ Use `ci-dokumentor generate --help` with a source file to see all available sect
 
 Some sections support additional configuration options:
 
-- **`badges`** - Use `--extra-badges` to add custom badges alongside auto-generated ones
+- **`badges`** - [Configure extra badges](#extra-badges-configuration) for the repository or a single run
 - **`usage`** - Use `--version` to specify which version to use in usage examples
 
 ## CLI Architecture

@@ -50,9 +50,7 @@ The shared `BadgesSectionGenerator` supports these badges.
 - **Release badges** - Latest release version from GitHub
 - **License badges** - Repository license information
 - **Social badges** - GitHub stars count
-- **Custom badges** - User-defined badges via CLI options
-
-Custom badges can be added using the `--extra-badges` CLI option, supporting various badge services and custom URLs.
+- **Custom badges** - [Configure badges](../../cli/index.md#extra-badges-configuration) in `.github/readme-badges.json` or override them with `--extra-badges`.
 
 ## Container Setup
 

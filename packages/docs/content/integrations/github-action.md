@@ -46,8 +46,9 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
     # Version to document (auto-detected if not specified).
     version: ""
 
-    # JSON array of extra badges to include in the documentation.
-    # Each badge should have `label`, `url`, and optional `linkUrl` properties.
+    # JSON array of badges to append after the built-in badges.
+    # Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.
+    # Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.
     extra-badges: ""
 
     # Transform bare URLs to links.
@@ -91,8 +92,9 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
 | **`exclude-sections`**      | Comma-separated list of sections to exclude.                                                                                                                 | **false**    | -                     |
 | **`dry-run`**               | Whether to perform a dry run (no files are written).                                                                                                         | **false**    | `false`               |
 | **`version`**               | Version to document (auto-detected if not specified).                                                                                                        | **false**    | -                     |
-| **`extra-badges`**          | JSON array of extra badges to include in the documentation.                                                                                                  | **false**    | -                     |
-|                             | Each badge should have `label`, `url`, and optional `linkUrl` properties.                                                                                    |              |                       |
+| **`extra-badges`**          | JSON array of badges to append after the built-in badges.                                                                                                    | **false**    | -                     |
+|                             | Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.                                                                 |              |                       |
+|                             | Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.                                                                                   |              |                       |
 | **`format-link`**           | Transform bare URLs to links.                                                                                                                                | **false**    | `auto`                |
 |                             | Types: `auto` (autolinks), `full` (full links), `false` (disabled).                                                                                          |              |                       |
 | **`concurrency`**           | Maximum number of files to process concurrently when processing multiple files.                                                                              | **false**    | `5`                   |

@@ -74,8 +74,7 @@ docker-run: ## Run a command in the Docker container
 
 docs-generate: ## Generate documentation
 	@GITHUB_TOKEN="$$(gh auth token)" node packages/cli/dist/bin/ci-dokumentor.js generate --source action.yml \
-		--exclude-sections header,usage,inputs,outputs,secrets \
-		--extra-badges "$$(cat .github/readme-badges.json)"
+		--exclude-sections header,usage,inputs,outputs,secrets
 
 	@GITHUB_TOKEN="$$(gh auth token)" node packages/cli/dist/bin/ci-dokumentor.js generate --source action.yml \
 		--destination packages/docs/content/integrations/github-action.md \

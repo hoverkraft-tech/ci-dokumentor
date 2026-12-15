@@ -1,25 +1,28 @@
-import { describe, it, expect, beforeEach, type Mocked } from "vitest";
 import {
   type FormatterAdapter,
-  SectionIdentifier,
   MarkdownFormatterAdapter,
-  type SectionGenerationPayload,
+  type ReaderAdapter,
   type RepositoryProvider,
+  type SectionGenerationPayload,
+  SectionIdentifier,
 } from "@ci-dokumentor/core";
 import {
+  ReaderAdapterMockFactory,
   RepositoryInfoMockFactory,
   RepositoryProviderMockFactory,
 } from "@ci-dokumentor/core/tests";
-import type { GitHubAction, GitHubWorkflow } from "../github-actions-parser.js";
+import { beforeEach, describe, expect, it, type Mocked } from "vitest";
 import { GitHubActionMockFactory } from "../../__tests__/github-action-mock.factory.js";
-import { initTestContainer } from "../container.js";
 import { GitHubWorkflowMockFactory } from "../../__tests__/github-workflow-mock.factory.js";
+import { initTestContainer } from "../container.js";
+import type { GitHubAction, GitHubWorkflow } from "../github-actions-parser.js";
 import { BadgesSectionGenerator } from "./badges-section-generator.adapter.js";
 
 describe("BadgesSectionGenerator", () => {
   let mockRepositoryProvider: Mocked<RepositoryProvider>;
   let formatterAdapter: FormatterAdapter;
 
+  let reader: Mocked<ReaderAdapter>;
   let generator: BadgesSectionGenerator;
 
   beforeEach(() => {
@@ -40,7 +43,8 @@ describe("BadgesSectionGenerator", () => {
     const container = initTestContainer();
     formatterAdapter = container.get(MarkdownFormatterAdapter);
 
-    generator = new BadgesSectionGenerator();
+    reader = ReaderAdapterMockFactory.create({ resourceExists: false });
+    generator = new BadgesSectionGenerator(reader);
   });
 
   afterEach(() => {
@@ -63,67 +67,28 @@ describe("BadgesSectionGenerator", () => {
       const result = generator.getSectionOptions();
 
       // Assert
-      expect(result).toEqual({
-        extraBadges: {
-          flags: "--extra-badges <badges>",
-          description:
-            "Additional badges to include as JSON array of objects with label, url, and linkUrl properties",
-        },
-      });
+      expect(result.extraBadges.flags).toBe("--extra-badges <badges>");
+      expect(result.extraBadges.description).toContain(
+        ".github/readme-badges.json",
+      );
     });
   });
 
   describe("setSectionOptions", () => {
-    it("should parse and set extra badges from valid JSON", () => {
-      // Arrange
-      const extraBadgesJson = JSON.stringify([
-        {
-          label: "Custom Badge",
-          url: "https://img.shields.io/badge/custom-badge-green",
-          linkUrl: "https://example.com",
-        },
-        {
-          label: "Another Badge",
-          badgeUrl: "https://img.shields.io/badge/another-badge-blue",
-          url: "https://another.com",
-        },
-      ]);
-
-      // Act
-      generator.setSectionOptions({ extraBadges: extraBadgesJson });
-
-      // Assert - we'll verify this works by testing generateSection output
-    });
-
-    it("should handle invalid JSON", () => {
-      // Arrange
-      const invalidJson = "invalid json";
-
-      // Act & Assert - should not throw
-      expect(() =>
-        generator.setSectionOptions({ extraBadges: invalidJson }),
-      ).toThrow(
-        `Unexpected token 'i', "invalid json" is not valid JSON. When using this option in GitHub Actions, ensure the JSON is passed as a single argument or encode it (e.g. base64).`,
+    it.each([
+      ["[", "Invalid JSON in --extra-badges"],
+      ["{}", "--extra-badges must be a JSON array"],
+      ["[null]", "--extra-badges[0].label"],
+      ['[{"label":"Build","url":" "}]', "--extra-badges[0].url"],
+      [
+        '[{"label":"Build","url":"build.svg","linkUrl":false}]',
+        "--extra-badges[0].linkUrl",
+      ],
+    ])("rejects invalid extra badges %s", (extraBadges, message) => {
+      // Act and Assert
+      expect(() => generator.setSectionOptions({ extraBadges })).toThrow(
+        message,
       );
-    });
-
-    it("should handle non-array JSON", () => {
-      // Arrange
-      const nonArrayJson = JSON.stringify({ notAnArray: true });
-
-      // Act & Assert - should not throw
-      expect(() =>
-        generator.setSectionOptions({ extraBadges: nonArrayJson }),
-      ).toThrow(
-        "The extra badges option must be a JSON array of badge objects.",
-      );
-    });
-
-    it("should handle undefined extraBadges", () => {
-      // Act & Assert - should not throw
-      expect(() =>
-        generator.setSectionOptions({ extraBadges: undefined }),
-      ).not.toThrow();
     });
   });
 
@@ -206,8 +171,9 @@ describe("BadgesSectionGenerator", () => {
         );
       });
 
-      it("should include extra badges when provided", async () => {
+      it("should prefer inline badges over the repository file", async () => {
         // Arrange
+        reader.resourceExists.mockReturnValue(true);
         const manifest: GitHubAction = GitHubActionMockFactory.create();
         const payload: SectionGenerationPayload<GitHubAction> = {
           formatterAdapter,
@@ -231,6 +197,7 @@ describe("BadgesSectionGenerator", () => {
         const result = await generator.generateSection(payload);
 
         // Assert
+        expect(reader.resourceExists).not.toHaveBeenCalled();
         expect(result.toString()).toEqual(
           `[![Marketplace](https://img.shields.io/badge/Marketplace-test--action-blue?logo=github-actions)](https://github.com/marketplace/actions/test-action)
 [![Release](https://img.shields.io/github/v/release/owner/repo)](https://github.com/owner/repo/releases)
@@ -367,8 +334,9 @@ describe("BadgesSectionGenerator", () => {
         );
       });
 
-      it("should work with empty extra badges array", async () => {
+      it("should skip the repository file for an explicit empty array", async () => {
         // Arrange
+        reader.resourceExists.mockReturnValue(true);
         const manifest: GitHubAction = GitHubActionMockFactory.create();
         const payload: SectionGenerationPayload<GitHubAction> = {
           formatterAdapter,
@@ -384,6 +352,7 @@ describe("BadgesSectionGenerator", () => {
         const result = await generator.generateSection(payload);
 
         // Assert
+        expect(reader.resourceExists).not.toHaveBeenCalled();
         expect(result.toString()).toEqual(
           `[![Marketplace](https://img.shields.io/badge/Marketplace-test--action-blue?logo=github-actions)](https://github.com/marketplace/actions/test-action)
 [![Release](https://img.shields.io/github/v/release/owner/repo)](https://github.com/owner/repo/releases)

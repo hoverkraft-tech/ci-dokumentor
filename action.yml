@@ -42,8 +42,9 @@ inputs:
     required: false
   extra-badges:
     description: |
-      JSON array of extra badges to include in the documentation.
-      Each badge should have `label`, `url`, and optional `linkUrl` properties.
+      JSON array of badges to append after the built-in badges.
+      Defaults to `.github/readme-badges.json` in the repository root. Pass `[]` to skip the file.
+      Each badge requires `label` and `url`. Set `linkUrl` to make it clickable.
     required: false
     default: ""
   format-link:
