@@ -19,6 +19,6 @@
     "@ci-dokumentor/core": "workspace:*",
     "@ci-dokumentor/repository-git": "workspace:*",
     "@gitbeaker/rest": "^44.1.10",
-    "inversify": "^8.3.0"
+    "inversify": "^8.3.1"
   }
 }
