@@ -8,16 +8,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   FileRendererAdapter,
-  type RepositoryProvider,
-  type RendererAdapter,
-  MarkdownFormatterAdapter,
   type FormatterAdapter,
+  MarkdownFormatterAdapter,
+  type RendererAdapter,
+  type RepositoryProvider,
 } from "@ci-dokumentor/core";
-import { GitRepositoryProvider } from "@ci-dokumentor/repository-git";
 import { sanitizeSnapshotContent } from "@ci-dokumentor/core/tests";
+import { GitRepositoryProvider } from "@ci-dokumentor/repository-git";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initTestContainer } from "./container.js";
 import { GitLabCIGeneratorAdapter } from "./gitlab-ci-generator.adapter.js";
 
@@ -106,6 +106,7 @@ describe("GitLabCIGeneratorAdapter", () => {
       },
       { input: "templates/test.yml", expected: "templates/test.md" },
       { input: "templates/test.yaml", expected: "templates/test.md" },
+      { input: "templates/build.YAML", expected: "templates/build.md" },
     ])(
       "should generate correct paths for GitLab Components",
       ({ input, expected }) => {
@@ -124,6 +125,7 @@ describe("GitLabCIGeneratorAdapter", () => {
         input: ".gitlab-ci.yaml",
         expected: ".gitlab-ci.md",
       },
+      { input: ".gitlab-ci.YML", expected: ".gitlab-ci.md" },
     ])(
       "should generate correct paths for GitLab CI files",
       ({ input, expected }) => {

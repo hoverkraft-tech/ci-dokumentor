@@ -47,22 +47,13 @@ export class GitLabCIGeneratorAdapter extends AbstractGeneratorAdapter<GitLabCIM
    */
   getDocumentationPath(source: string): string {
     if (this.gitLabCIParser.isGitLabComponentFile(source)) {
-      // If parent is 'templates', place docs next to the template
-      const parentDir = dirname(source).split(/[/\\]/).pop() || "";
-      if (parentDir === "templates") {
-        return source.replace(/\.(yml|yaml)$/, ".md");
-      }
-
-      // For GitLab components, place docs next to the template
-      return join(dirname(source), "docs.md");
+      const parentDir = dirname(source).split(/[/\\]/).pop();
+      if (parentDir !== "templates") return join(dirname(source), "docs.md");
+    } else if (!this.gitLabCIParser.isGitLabCIFile(source)) {
+      throw new Error(`Unsupported source file: ${source}`);
     }
 
-    if (this.gitLabCIParser.isGitLabCIFile(source)) {
-      // For GitLab CI files, place docs next to the pipeline file with .md extension
-      return source.replace(/\.(yml|yaml)$/, ".md");
-    }
-
-    throw new Error(`Unsupported source file: ${source}`);
+    return source.replace(/\.ya?ml$/i, ".md");
   }
 
   /**

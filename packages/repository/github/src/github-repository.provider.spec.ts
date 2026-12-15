@@ -1,19 +1,19 @@
-import { describe, it, expect, beforeEach, vi, type Mocked } from "vitest";
 import type {
-  GitRepositoryProvider,
-  ParsedRemoteUrl,
-} from "@ci-dokumentor/repository-git";
-import type {
-  LicenseService,
   LicenseInfo,
+  LicenseService,
   ManifestVersion,
   ReaderAdapter,
 } from "@ci-dokumentor/core";
 import {
   LicenseServiceMockFactory,
-  RepositoryInfoMockFactory,
   ReaderAdapterMockFactory,
+  RepositoryInfoMockFactory,
 } from "@ci-dokumentor/core/tests";
+import type {
+  GitRepositoryProvider,
+  ParsedRemoteUrl,
+} from "@ci-dokumentor/repository-git";
+import { beforeEach, describe, expect, it, type Mocked, vi } from "vitest";
 import { OcktokitMockFactory } from "../__tests__/octokit-mock.factory.js";
 import { GitHubRepositoryProvider } from "./github-repository.provider.js";
 
@@ -194,15 +194,16 @@ describe("GitHubRepositoryProvider", () => {
 
   describe("getDescription", () => {
     it.each([
-      ["Tools for CI.", "Tools for CI."],
+      [{ description: "  Tools for CI.  " }, "Tools for CI."],
+      [{ description: null }, undefined],
+      [{ description: "  " }, undefined],
       [null, undefined],
-      ["  ", undefined],
-    ])("reads the About description %j", async (description, expected) => {
+    ])("reads the About description from %j", async (repository, expected) => {
       // Arrange
       mockGitRepositoryService.getRepositoryInfo.mockResolvedValue(
         RepositoryInfoMockFactory.create(),
       );
-      graphqlMock.mockResolvedValue({ repository: { description } });
+      graphqlMock.mockResolvedValue({ repository });
 
       // Act
       const result = await gitHubRepositoryProvider.getDescription();

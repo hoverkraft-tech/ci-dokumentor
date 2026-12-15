@@ -5,8 +5,8 @@ import {
   SectionIdentifier,
 } from "@ci-dokumentor/core";
 import { inject, injectable } from "inversify";
-import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 import type { GitHubWorkflow } from "../../github-actions-parser.js";
+import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 import { ComponentIndex } from "../component-index.js";
 
 @injectable()
@@ -43,6 +43,7 @@ export class WorkflowsSectionGenerator extends GitHubActionsSectionGeneratorAdap
   }
 
   private isReusable({ on }: GitHubWorkflow): boolean {
+    if (!on) return false;
     if (typeof on === "string") return on === "workflow_call";
     if (Array.isArray(on)) return on.includes("workflow_call");
     return Object.hasOwn(on, "workflow_call");

@@ -1,24 +1,24 @@
 import {
-  FILE_READER_ADAPTER_IDENTIFIER,
-  type RepositoryInfo,
-  type LicenseInfo,
-  type ContributingInfo,
-  type SecurityInfo,
   AbstractRepositoryProvider,
-  type LicenseService,
+  type ContributingInfo,
+  FILE_READER_ADAPTER_IDENTIFIER,
   LICENSE_SERVICE_IDENTIFIER,
-  type RepositoryOptionsDescriptors,
+  type LicenseInfo,
+  type LicenseService,
   type ManifestVersion,
+  type ReaderAdapter,
+  type RepositoryInfo,
+  type RepositoryOptionsDescriptors,
+  type SecurityInfo,
 } from "@ci-dokumentor/core";
-import type { ReaderAdapter } from "@ci-dokumentor/core";
 import {
-  type GitRepositoryProvider,
   GIT_REPOSITORY_PROVIDER_IDENTIFIER,
+  type GitRepositoryProvider,
 } from "@ci-dokumentor/repository-git";
-import { graphql } from "@octokit/graphql";
-import { injectable, inject } from "inversify";
 import { createTokenAuth } from "@octokit/auth-token";
+import { graphql } from "@octokit/graphql";
 import type { RequestParameters } from "@octokit/graphql/types";
+import { inject, injectable } from "inversify";
 
 type GraphQLClient = typeof graphql;
 
@@ -114,13 +114,13 @@ export class GitHubRepositoryProvider extends AbstractRepositoryProvider<GitHubR
   getDescription(): Promise<string | undefined> {
     return this.getCached("description", async () => {
       const { repository } = await this.graphqlQuery<{
-        repository: { description: string | null };
+        repository?: { description: string | null } | null;
       }>(`query getDescription($owner: String!, $repo: String!) {
         repository(owner: $owner, name: $repo) {
           description
         }
       }`);
-      return repository.description?.trim() || undefined;
+      return repository?.description?.trim() || undefined;
     });
   }
 

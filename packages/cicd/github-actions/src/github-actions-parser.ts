@@ -136,7 +136,7 @@ export class GitHubActionsParser {
 
     // For GitHub Workflows, the documentation path is .github/workflows/[workflow].md
     if (this.isGitHubWorkflowFile(source)) {
-      return source.replace(/\.ya?ml$/, ".md");
+      return source.replace(/\.ya?ml$/i, ".md");
     }
 
     throw new Error(`Unsupported source file: ${source}`);

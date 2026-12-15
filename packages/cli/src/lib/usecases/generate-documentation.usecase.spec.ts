@@ -1,21 +1,20 @@
-import { describe, vi, beforeEach, afterEach, type Mocked } from "vitest";
-
 import {
+  type ConcurrencyService,
   type GeneratorService,
   LinkFormat,
-  type RepositoryService,
   type ReaderAdapter,
+  type RepositoryService,
 } from "@ci-dokumentor/core";
-import type { ConcurrencyService } from "@ci-dokumentor/core";
 import {
-  GeneratorServiceMockFactory,
-  RepositoryServiceMockFactory,
-  RepositoryProviderMockFactory,
   GeneratorAdapterMockFactory,
+  GeneratorServiceMockFactory,
   ReaderAdapterMockFactory,
+  RepositoryProviderMockFactory,
+  RepositoryServiceMockFactory,
 } from "@ci-dokumentor/core/tests";
-import type { LoggerService } from "../logger/logger.service.js";
+import { afterEach, beforeEach, describe, type Mocked, vi } from "vitest";
 import { LoggerServiceMockFactory } from "../../../__tests__/logger-service-mock.factory.js";
+import type { LoggerService } from "../logger/logger.service.js";
 import { GenerateDocumentationUseCase } from "./generate-documentation.usecase.js";
 
 describe("GenerateDocumentationUseCase", () => {
@@ -185,32 +184,44 @@ describe("GenerateDocumentationUseCase", () => {
   });
 
   describe("execute", () => {
-    it("rejects a catalog and a component targeting the same file before writing", async () => {
-      // Arrange
-      mockReaderAdapter.findResources.mockResolvedValue([
-        "action.yml",
-        "./README.md",
-      ]);
-      mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(
-        GeneratorAdapterMockFactory.create({
-          getDocumentationPath: "README.md",
-        }),
-      );
+    it.each([
+      {
+        sources: ["action.yml", "./README.md"],
+        destination: "README.md",
+        error: "Cannot write README.md from action.yml",
+      },
+      {
+        sources: [".github/workflows/ci.yaml", ".github/workflows/ci.yml"],
+        destination: ".github/workflows/ci.md",
+        error: "Cannot write .github/workflows/ci.md from both",
+      },
+    ])(
+      "rejects conflicting writes to $destination before generating files",
+      async ({ sources, destination, error }) => {
+        // Arrange
+        mockReaderAdapter.findResources.mockResolvedValue(sources);
+        const adapter = GeneratorAdapterMockFactory.create({
+          getDocumentationPath: destination,
+        });
+        adapter.getDocumentationPath.mockReturnValueOnce(`./${destination}`);
+        mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(adapter);
 
-      // Act
-      const result = generateDocumentationUseCase.execute({
-        outputFormat: "text",
-        source: ["action.yml", "./README.md"],
-        dryRun: false,
-        sections: {},
-        formatterOptions: { linkFormat: LinkFormat.Auto },
-      });
+        // Act
+        const result = generateDocumentationUseCase.execute({
+          outputFormat: "text",
+          source: sources,
+          dryRun: false,
+          sections: {},
+          formatterOptions: { linkFormat: LinkFormat.Auto },
+        });
 
-      // Assert
-      await expect(result).rejects.toThrow(
-        "Cannot write README.md from action.yml",
-      );
-    });
+        // Assert
+        await expect(result).rejects.toThrow(error);
+        expect(
+          mockGeneratorService.generateDocumentationForPlatform,
+        ).not.toHaveBeenCalled();
+      },
+    );
 
     it("successfully generates documentation when adapters are found", async () => {
       const repositoryProviderMock = RepositoryProviderMockFactory.create({

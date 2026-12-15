@@ -8,19 +8,19 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   FileRendererAdapter,
-  type RepositoryProvider,
-  type RendererAdapter,
-  MarkdownFormatterAdapter,
   type FormatterAdapter,
+  MarkdownFormatterAdapter,
+  type RendererAdapter,
+  type RepositoryProvider,
 } from "@ci-dokumentor/core";
-import { GitRepositoryProvider } from "@ci-dokumentor/repository-git";
 import {
   RepositoryProviderMockFactory,
   sanitizeSnapshotContent,
 } from "@ci-dokumentor/core/tests";
+import { GitRepositoryProvider } from "@ci-dokumentor/repository-git";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { initTestContainer } from "./container.js";
 import { GitHubActionsGeneratorAdapter } from "./github-actions-generator.adapter.js";
 
@@ -103,6 +103,7 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
         "name: Internal\non: [workflow_call]",
       );
       write(".github/workflows/push.yml", "name: Push\non: push");
+      write(".github/workflows/empty.yml", "name: Empty\non:\njobs: {}");
       write(
         "README.md",
         "# Project 🚀\n\n<!-- actions:start -->\nOld\n<!-- actions:end -->\n\nManual notes.\n\n<!-- workflows:start -->\n<!-- workflows:end -->\n\nFooter.\n",
@@ -121,7 +122,7 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
       expect(readme).toContain("[Test](.github/workflows/test.md)");
       expect(readme).toContain("Run tests.");
       expect(readme).not.toMatch(
-        /Old|internal|fixture|Push|More details|## License|A\.md/,
+        /Old|internal|fixture|Push|Empty|More details|## License|A\.md/,
       );
       expect(readme).toContain(
         "<!-- actions:end -->\n\nManual notes.\n\n<!-- workflows:start -->",
@@ -516,8 +517,8 @@ jobs:
           expected: ".github/workflows/deploy.md",
         },
         {
-          input: ".github/workflows/release.yml",
-          expected: ".github/workflows/release.md",
+          input: ".github/workflows/CI.YML",
+          expected: ".github/workflows/CI.md",
         },
       ];
 
