@@ -1,4 +1,8 @@
-import { ReadableContent, SectionIdentifier } from "@ci-dokumentor/core";
+import {
+  ReadableContent,
+  SectionIdentifier,
+  type RepositoryInfo,
+} from "@ci-dokumentor/core";
 import type { SectionGenerationPayload } from "@ci-dokumentor/core";
 import { injectable } from "inversify";
 import type { GitHubActionsManifest } from "../github-actions-parser.js";
@@ -14,7 +18,9 @@ export class LicenseSectionGenerator extends GitHubActionsSectionGeneratorAdapte
     formatterAdapter,
     manifest,
     repositoryProvider,
-  }: SectionGenerationPayload<GitHubActionsManifest>): Promise<ReadableContent> {
+  }: SectionGenerationPayload<
+    GitHubActionsManifest | RepositoryInfo
+  >): Promise<ReadableContent> {
     const currentYear = new Date().getFullYear();
 
     const [repositoryInfo, licenseInfo] = await Promise.all([

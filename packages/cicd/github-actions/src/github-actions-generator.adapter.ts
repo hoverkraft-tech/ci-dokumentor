@@ -1,9 +1,12 @@
-import { dirname, join } from "node:path";
+import { basename } from "node:path";
 import {
   AbstractGeneratorAdapter,
   type RepositoryInfo,
+  type GeneratorAdapter,
+  SectionIdentifier,
   type SectionGeneratorAdapter,
 } from "@ci-dokumentor/core";
+import { RepositoryReadme } from "./repository-readme.js";
 import { inject, multiInject } from "inversify";
 import {
   type GitHubActionsManifest,
@@ -16,8 +19,6 @@ export const GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER = Symbol(
 
 /**
  * GitHub Actions generator adapter.
- * This class is a placeholder for the actual implementation of the GitHub Actions generator.
- * It implements the GeneratorAdapter interface from the core package.
  */
 export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitHubActionsManifest> {
   constructor(
@@ -25,6 +26,7 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
     public readonly gitHubActionsParser: GitHubActionsParser,
     @multiInject(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
     sectionGeneratorAdapters: SectionGeneratorAdapter<GitHubActionsManifest>[],
+    @inject(RepositoryReadme) private readonly readme: RepositoryReadme,
   ) {
     super(sectionGeneratorAdapters);
   }
@@ -42,7 +44,7 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
    * @returns True if the adapter supports the source, false otherwise.
    */
   supportsSource(source: string): boolean {
-    // GitHub Actions files are typically .yml or .yaml files in .github/workflows/ or action.yml/action.yaml
+    if (basename(source) === "README.md") return true;
     const isYaml = /\.ya?ml$/i.test(source);
     const isGitHubActionOrWorkflow =
       this.gitHubActionsParser.isGitHubActionFile(source) ||
@@ -56,17 +58,25 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
    * @returns The documentation path.
    */
   getDocumentationPath(source: string): string {
-    // For GitHub Actions, the documentation path README.md in the same directory
-    if (this.gitHubActionsParser.isGitHubActionFile(source)) {
-      return join(dirname(source), "README.md");
-    }
+    if (basename(source) === "README.md") return source;
+    return this.gitHubActionsParser.getDocumentationPath(source);
+  }
 
-    // For GitHub Workflows, the documentation path is .github/workflows/[workflow].md
-    if (this.gitHubActionsParser.isGitHubWorkflowFile(source)) {
-      return source.replace(/\.ya?ml$/, ".md");
-    }
+  override getSupportedSections(): string[] {
+    return [
+      ...super.getSupportedSections(),
+      SectionIdentifier.Actions,
+      SectionIdentifier.Workflows,
+    ];
+  }
 
-    throw new Error(`Unsupported source file: ${source}`);
+  override generateDocumentation(
+    options: Parameters<GeneratorAdapter["generateDocumentation"]>[0],
+  ): Promise<void> {
+    if (basename(options.source) === "README.md") {
+      return this.readme.generate(options);
+    }
+    return super.generateDocumentation(options);
   }
 
   /**

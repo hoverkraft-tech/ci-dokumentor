@@ -185,6 +185,33 @@ describe("GenerateDocumentationUseCase", () => {
   });
 
   describe("execute", () => {
+    it("rejects a catalog and a component targeting the same file before writing", async () => {
+      // Arrange
+      mockReaderAdapter.findResources.mockResolvedValue([
+        "action.yml",
+        "./README.md",
+      ]);
+      mockGeneratorService.autoDetectCicdAdapter.mockReturnValue(
+        GeneratorAdapterMockFactory.create({
+          getDocumentationPath: "README.md",
+        }),
+      );
+
+      // Act
+      const result = generateDocumentationUseCase.execute({
+        outputFormat: "text",
+        source: ["action.yml", "./README.md"],
+        dryRun: false,
+        sections: {},
+        formatterOptions: { linkFormat: LinkFormat.Auto },
+      });
+
+      // Assert
+      await expect(result).rejects.toThrow(
+        "Cannot write README.md from action.yml",
+      );
+    });
+
     it("successfully generates documentation when adapters are found", async () => {
       const repositoryProviderMock = RepositoryProviderMockFactory.create({
         getPlatformName: "github",

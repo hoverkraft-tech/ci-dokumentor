@@ -58,7 +58,7 @@ export class GenerateCommand extends BaseCommand {
       .description("Generate documentation from CI/CD manifest files")
       .requiredOption(
         "-s, --source <file...>",
-        "Source manifest file path(s) to handle. Supports glob patterns and multiple files.",
+        "Manifest files, glob patterns or a marked repository README.md.",
       )
       .option(
         "-d, --destination <file>",

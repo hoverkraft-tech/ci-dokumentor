@@ -57,6 +57,117 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
     vi.restoreAllMocks();
   });
 
+  describe("repository README", () => {
+    const generate = async () => {
+      const source = join(rootPath, "README.md");
+      await rendererAdapter.initialize(source, formatterAdapter);
+      await gitHubActionsGeneratorAdapter.generateDocumentation({
+        source,
+        rendererAdapter,
+        repositoryProvider,
+        sections: {},
+      });
+      await rendererAdapter.finalize();
+      return readFileSync(source, "utf8");
+    };
+
+    function write(path: string, content: string) {
+      const file = join(rootPath, path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+
+    it("indexes public components, preserving surrounding prose and removing stale entries", async () => {
+      // Arrange
+      const action =
+        "name: Build\ndescription: Build [A](../A.md) | B. More details.\nruns: {using: composite}";
+      write("actions/docker/build/action.yaml", action);
+      write("actions/docker/build/internal/action.yml", action);
+      write(
+        "actions/fixture/action.yml",
+        "# ci-dokumentor: internal\n" + action,
+      );
+      write(
+        ".github/workflows/test.yml",
+        "# Run tests.\nname: Test\non: workflow_call\njobs: {}",
+      );
+      write(
+        ".github/workflows/__checks.yml",
+        "name: Internal\non: [workflow_call]",
+      );
+      write(".github/workflows/push.yml", "name: Push\non: push");
+      write(
+        "README.md",
+        "# Project 🚀\n\n<!-- actions:start -->\nOld\n<!-- actions:end -->\n\nManual notes.\n\n<!-- workflows:start -->\n<!-- workflows:end -->\n\nFooter.\n",
+      );
+
+      // Act
+      const readme = await generate();
+
+      // Assert
+      expect(readme).toMatch(/^# Project 🚀\n\n<!-- actions:start -->/);
+      expect(readme).toContain("[Build](actions/docker/build/README.md)");
+      expect(readme).toContain("Build A \\| B.");
+      expect(readme).toContain("[Test](.github/workflows/test.md)");
+      expect(readme).toContain("Run tests.");
+      expect(readme).not.toMatch(
+        /Old|internal|fixture|Push|More details|## License|A\.md/,
+      );
+      expect(readme).toContain(
+        "<!-- actions:end -->\n\nManual notes.\n\n<!-- workflows:start -->",
+      );
+      expect(readme).toMatch(/Footer\.\n$/);
+      expect(await generate()).toBe(readme);
+
+      rmSync(join(rootPath, ".github/workflows/test.yml"));
+      expect(await generate()).toContain(
+        "<!-- workflows:start -->\n<!-- workflows:end -->",
+      );
+    });
+
+    it("keeps example markers literal and uses repository badges without a marketplace link", async () => {
+      // Arrange
+      const example =
+        "~~~md\n<!-- actions:start -->\n<!-- actions:end -->\n~~~\n";
+      write(
+        "README.md",
+        example + "<!-- badges:start -->\n<!-- badges:end -->\n",
+      );
+      write("actions/invalid/action.yml", "invalid: [");
+      vi.spyOn(repositoryProvider, "getLicense").mockResolvedValue(undefined);
+      vi.spyOn(repositoryProvider, "getContributing").mockResolvedValue(
+        undefined,
+      );
+
+      // Act
+      const readme = await generate();
+
+      // Assert
+      expect(readme).toContain(example);
+      expect(readme).toContain("[![Release]");
+      expect(readme).not.toContain("Marketplace");
+    });
+
+    it("preserves CRLF and an unterminated final line around an empty catalog", async () => {
+      const input =
+        "Résumé\r\n<!-- workflows:start -->\r\nStale\r\n<!-- workflows:end -->\r\nFooter";
+      write("README.md", input);
+
+      const readme = await generate();
+
+      expect(readme).toBe(input.replace("Stale\r\n", ""));
+    });
+
+    it("rejects an incomplete marker pair without truncating the README", async () => {
+      const input = "# Project\n<!-- actions:start -->\nKeep this text.\n";
+      write("README.md", input);
+
+      await expect(generate()).rejects.toThrow(/actions/);
+
+      expect(readFileSync(join(rootPath, "README.md"), "utf8")).toBe(input);
+    });
+  });
+
   describe("getPlatformName", () => {
     it('should return "github-actions" as platform name', () => {
       // Act
@@ -307,7 +418,7 @@ jobs:
     it("should reject unsupported files", () => {
       const unsupportedFiles = [
         "package.json",
-        "README.md",
+        "CONTRIBUTING.md",
         "config.yml",
         "action.json",
         ".github/dependabot.yml",

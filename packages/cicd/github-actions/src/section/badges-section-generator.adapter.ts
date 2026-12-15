@@ -1,4 +1,5 @@
 import {
+  type RepositoryInfo,
   ReadableContent,
   type RepositoryProvider,
   type SectionGenerationPayload,
@@ -111,13 +112,15 @@ export class BadgesSectionGenerator
     formatterAdapter,
     manifest,
     repositoryProvider,
-  }: SectionGenerationPayload<GitHubActionsManifest>): Promise<ReadableContent> {
+  }: SectionGenerationPayload<
+    GitHubActionsManifest | RepositoryInfo
+  >): Promise<ReadableContent> {
     const linkedBadges = await this.getAllBadges(manifest, repositoryProvider);
     return this.formatBadgeCollection(linkedBadges, formatterAdapter);
   }
 
   private async getAllBadges(
-    manifest: GitHubActionsManifest,
+    manifest: GitHubActionsManifest | RepositoryInfo,
     repositoryProvider: RepositoryProvider,
   ): Promise<LinkedBadge[]> {
     const badges = [
@@ -135,7 +138,7 @@ export class BadgesSectionGenerator
   }
 
   private async getDistributionBadges(
-    manifest: GitHubActionsManifest,
+    manifest: GitHubActionsManifest | RepositoryInfo,
     repositoryProvider: RepositoryProvider,
   ): Promise<LinkedBadge[]> {
     const repositoryInfo = await repositoryProvider.getRepositoryInfo();

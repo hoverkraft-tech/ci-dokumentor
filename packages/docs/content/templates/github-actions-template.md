@@ -6,6 +6,57 @@ sidebar_position: 2
 
 This template provides all available documentation sections for GitHub Actions. Copy and paste the sections you need into your README.md or documentation file.
 
+## Repository catalog
+
+For a repository with several actions or reusable workflows, place one pair of
+markers per section on separate lines in the root `README.md`. Keep the
+introduction, prerequisites and project-specific links outside the markers.
+
+```markdown
+<!-- badges:start -->
+<!-- badges:end -->
+
+<!-- actions:start -->
+<!-- actions:end -->
+
+<!-- workflows:start -->
+<!-- workflows:end -->
+
+<!-- contributing:start -->
+<!-- contributing:end -->
+
+<!-- security:start -->
+<!-- security:end -->
+
+<!-- license:start -->
+<!-- license:end -->
+```
+
+Run these commands from the repository root. In the GitHub Action, set
+`source` to `README.md`.
+
+```sh
+ci-dokumentor generate --source README.md --dry-run
+ci-dokumentor generate --source README.md
+```
+
+Only the marked sections are updated. An empty catalog keeps its markers so the
+first new component appears automatically. Missing end markers, duplicates and
+nested sections stop generation before `README.md` is written.
+
+- `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
+- `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
+- Entries link to the component guide and use the manifest name and first
+  sentence of its description. Describe a workflow in its opening YAML comments.
+- Paths under `internal`, `node_modules` or `dist` and names starting with an
+  underscore are excluded. To keep another component out of the catalog, put
+  `# ci-dokumentor: internal` on the first line of its manifest.
+
+Include the component manifests as additional sources to regenerate their
+individual guides in the same run. The catalog always reads the complete set of
+manifests, even when only one guide changes. For a root `action.yml`, generate its guide separately with `--destination` set
+to another file. Both sources would otherwise write to `README.md`.
+
 ## Complete Template
 
 ```markdown

@@ -97,6 +97,7 @@ The package includes the following section generators:
 
 Supports parsing of:
 
+- The root `README.md` with [repository section markers](../../../templates/github-actions-template.md#repository-catalog)
 - `action.yml` and `action.yaml` files
 - GitHub workflow files in `.github/workflows/`
 - Action descriptions from both the `description` field and top YAML comments (combined for extended descriptions)

@@ -13,6 +13,9 @@ import {
   GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER,
 } from "./github-actions-generator.adapter.js";
 
+import { RepositoryReadme, REPOSITORY_SECTIONS } from "./repository-readme.js";
+import { ComponentCatalog } from "./component-catalog.js";
+
 // Section generators
 import { HeaderSectionGenerator } from "./section/header-section-generator.adapter.js";
 import { BadgesSectionGenerator } from "./section/badges-section-generator.adapter.js";
@@ -56,6 +59,17 @@ export function initContainer(
   // Bind GitHub Actions specific services only
   // Bind parser
   targetContainer.bind(GitHubActionsParser).toSelf().inSingletonScope();
+
+  targetContainer.bind(ComponentCatalog).toSelf();
+  targetContainer.bind(RepositoryReadme).toSelf();
+  for (const section of [
+    BadgesSectionGenerator,
+    ContributingSectionGenerator,
+    SecuritySectionGenerator,
+    LicenseSectionGenerator,
+  ]) {
+    targetContainer.bind(REPOSITORY_SECTIONS).to(section);
+  }
 
   // Bind generator
   targetContainer

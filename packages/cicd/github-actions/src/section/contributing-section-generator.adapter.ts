@@ -1,4 +1,5 @@
 import {
+  type RepositoryInfo,
   ReadableContent,
   type SectionGenerationPayload,
   SectionIdentifier,
@@ -16,7 +17,9 @@ export class ContributingSectionGenerator extends GitHubActionsSectionGeneratorA
   async generateSection({
     formatterAdapter,
     repositoryProvider,
-  }: SectionGenerationPayload<GitHubActionsManifest>): Promise<ReadableContent> {
+  }: SectionGenerationPayload<
+    GitHubActionsManifest | RepositoryInfo
+  >): Promise<ReadableContent> {
     const contributingInfo = await repositoryProvider.getContributing();
 
     if (!contributingInfo?.url) {

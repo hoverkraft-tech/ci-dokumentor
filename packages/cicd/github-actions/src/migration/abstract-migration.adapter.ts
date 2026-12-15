@@ -336,8 +336,13 @@ export abstract class AbstractMigrationAdapter implements MigrationAdapter {
     content: ReadableContent,
     formatterAdapter: FormatterAdapter,
   ): ReadableContent {
-    const expectedSections: SectionIdentifier[] =
-      Object.values(SectionIdentifier);
+    const expectedSections: SectionIdentifier[] = Object.values(
+      SectionIdentifier,
+    ).filter(
+      (section) =>
+        section !== SectionIdentifier.Actions &&
+        section !== SectionIdentifier.Workflows,
+    );
 
     // Determine which sections are already present
     const presentSections = new Set<string>();

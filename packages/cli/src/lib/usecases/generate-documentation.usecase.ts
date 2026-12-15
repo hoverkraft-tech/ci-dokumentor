@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { inject, injectable } from "inversify";
 import {
   type GenerateSectionsOptions,
@@ -247,6 +248,8 @@ export class GenerateDocumentationUseCase extends AbstractMultiFileUseCase<Gener
       );
     }
 
+    if (resolvedFiles.length > 1) this.checkOverlappingSources(resolvedFiles);
+
     const executionContext = this.initializeExecutionContext(
       "documentation generation",
       input,
@@ -254,6 +257,24 @@ export class GenerateDocumentationUseCase extends AbstractMultiFileUseCase<Gener
     );
 
     return this.processFilesConcurrently(input, executionContext);
+  }
+
+  // A root action and a repository catalog would concurrently rewrite README.md.
+  private checkOverlappingSources(files: string[]): void {
+    const sources = new Set(files.map((file) => resolve(file)));
+    for (const file of files) {
+      const adapter = this.generatorService.autoDetectCicdAdapter(file);
+      if (!adapter) continue;
+      const destination = adapter.getDocumentationPath(file);
+      if (
+        resolve(file) !== resolve(destination) &&
+        sources.has(resolve(destination))
+      ) {
+        throw new Error(
+          `Cannot write ${destination} from ${file} while also using it as a source.`,
+        );
+      }
+    }
   }
 
   protected async processFile(
