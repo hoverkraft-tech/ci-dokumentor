@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { unlinkSync } from "node:fs";
@@ -78,7 +79,7 @@ export class DiffRendererAdapter extends AbstractRendererAdapter {
     }
 
     const base = basename(this.getDestination());
-    const name = `${base}.${Date.now()}.tmp`;
+    const name = `${base}.${randomUUID()}.tmp`;
     this.tempFilePath = join(tmpdir(), name);
     return this.tempFilePath;
   }
