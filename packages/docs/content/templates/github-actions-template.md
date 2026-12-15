@@ -58,7 +58,8 @@ nested sections stop generation before `README.md` is written.
 
 - `header` generates a level-one heading and the repository logo when available.
   Move an existing `# Project title` inside the markers to keep its spelling.
-  Empty markers use the repository name. GitHub's automatic social card is omitted.
+  Empty markers use the repository name. The logo's alt text uses the same
+  title, for example `Logo for My Project`. GitHub's automatic social card is omitted.
 - `overview` uses the repository description from **About** on GitHub. Set
   `GITHUB_TOKEN` when running the CLI. The GitHub Action uses `github.token` by
   default. Clearing the description leaves just the markers. If the lookup fails,

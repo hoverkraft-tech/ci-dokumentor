@@ -14,10 +14,9 @@ export class CatalogHeaderSectionGenerator extends HeaderSectionMixin<
 >(GitHubActionsSectionGeneratorAdapter<CatalogSource>) {
   public override generateTitle(
     formatter: FormatterAdapter,
-    { name, sectionContent }: CatalogSource,
+    source: CatalogSource,
   ): ReadableContent {
-    const title = sectionContent.match(/^# (.+)$/m)?.[1].trim() || name;
-    return formatter.heading(new ReadableContent(title), 1);
+    return formatter.heading(new ReadableContent(this.getTitle(source)), 1);
   }
 
   public override generateLogoImpl(
@@ -33,7 +32,11 @@ export class CatalogHeaderSectionGenerator extends HeaderSectionMixin<
     return super.generateLogoImpl(formatter, source, logo, destination);
   }
 
-  public override getLogoAltText({ fullName }: CatalogSource): ReadableContent {
-    return new ReadableContent(fullName);
+  public override getLogoAltText(source: CatalogSource): ReadableContent {
+    return new ReadableContent(`Logo for ${this.getTitle(source)}`);
+  }
+
+  private getTitle({ name, sectionContent }: CatalogSource): string {
+    return sectionContent.match(/^# (.+)$/m)?.[1].trim() || name;
   }
 }
