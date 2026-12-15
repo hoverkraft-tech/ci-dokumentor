@@ -2,11 +2,11 @@ import { join, resolve } from "node:path";
 import {
   FILE_READER_ADAPTER_IDENTIFIER,
   type GeneratorAdapter,
+  ReadableContent,
   type ReaderAdapter,
   type RepositoryInfo,
   type SectionGeneratorAdapter,
   type SectionIdentifier,
-  ReadableContent,
 } from "@ci-dokumentor/core";
 import { inject, injectable, multiInject } from "inversify";
 
@@ -72,12 +72,8 @@ export class RepositoryCatalogGenerator {
         destination,
       });
       let section = formatterAdapter.section(id, content).trim();
-      if (
-        input.includesAt(
-          "\r",
-          start + formatterAdapter.sectionStart(id).getSize(),
-        )
-      ) {
+      const markerLineEnd = input.search("\n", start);
+      if (input.includesAt("\r", markerLineEnd - 1)) {
         section = section.replace(/\n/g, "\r\n");
       }
       output = output.append(input.sliceBytes(offset, start), section);
@@ -111,7 +107,7 @@ export class RepositoryCatalogGenerator {
           fence = undefined;
         continue;
       }
-      const marker = line.match(/^<!-- (\w+):(start|end) -->$/);
+      const marker = line.trim().match(/^<!-- (\w+):(start|end) -->$/);
       if (!marker) continue;
       const generator = this.generators.get(marker[1]);
       if (!generator) continue;
