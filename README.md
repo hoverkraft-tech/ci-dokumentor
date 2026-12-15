@@ -18,53 +18,34 @@
 
 <!-- badges:end -->
 
-📢 **CI Dokumentor** is an automated documentation generator for CI/CD components
+<!-- overview:start -->
 
-## 📖 Documentation
+## Overview
 
-**Complete documentation is available at: [hoverkraft-tech.github.io/ci-dokumentor](https://hoverkraft-tech.github.io/ci-dokumentor)**
+Automatically generate documentation for CI/CD components like GitHub Actions and workflows
 
-### Quick Links
+<!-- overview:end -->
 
-- 🚀 [Getting Started](./packages/docs/content/intro.md) - Installation and quick start
-- 🐳 [Docker](./packages/docs/content/integrations/docker.md) - Docker integration guide
-- 🔧 [GitHub Action](./packages/docs/content/integrations/github-action.md) - GitHub Actions integration
-- 👨‍💻 [Contributing](./packages/docs/content/developers/contributing.md) - How to contribute
+## Choose a source
+
+For a [Component Guide](./packages/docs/content/templates/github-actions-template.md#component-guide),
+use the action or workflow file as the source. For a collection of actions and reusable workflows,
+add [Repository Catalog markers](./packages/docs/content/templates/github-actions-template.md#repository-catalog)
+to the root `README.md` and use that file as the source.
+
+| Documentation      | Source                     | Default destination            |
+| ------------------ | -------------------------- | ------------------------------ |
+| Single action      | `action.yml`               | `README.md` beside the action  |
+| Reusable workflow  | `.github/workflows/ci.yml` | `.github/workflows/ci.md`      |
+| Repository Catalog | `README.md`                | Marked sections in `README.md` |
 
 <!-- examples:start -->
 
 ## Examples
 
-Integration examples for various usages and CI/CD platforms.
-
-### Npm package
-
-```bash
-# Install globally
-npm install -g @ci-dokumentor/cli
-
-# Use the CLI
-ci-dokumentor generate --source action.yml
-
-# Or use directly with npx
-npx @ci-dokumentor/cli generate --source action.yml
-```
-
-### Docker
-
-CI Dokumentor is available as a Docker image that provides a lightweight, containerized way to generate documentation for your CI/CD components.
-
-```bash
-# Show available options
-docker run --rm ghcr.io/hoverkraft-tech/ci-dokumentor/cli:latest --help
-
-# Generate documentation from CI/CD file
-docker run --rm -v $(pwd):/workspace -u $(id -u):$(id -g) ghcr.io/hoverkraft-tech/ci-dokumentor/cli:latest generate --source /workspace/action.yml
-```
-
-> **📖 Full Documentation**: See our [Docker documentation](./packages/docs/content/integrations/docker.md) for complete Docker usage guide, troubleshooting, and advanced configurations.
-
 ### GitHub Actions
+
+After checking out your repository, add this step to generate a guide for your root action.
 
 ```yaml
 - name: Generate CI Documentation
@@ -73,39 +54,26 @@ docker run --rm -v $(pwd):/workspace -u $(id -u):$(id -g) ghcr.io/hoverkraft-tec
     source: "action.yml"
 ```
 
+### CLI
+
+With Node.js 22.12 or later, set `GITHUB_TOKEN` to read GitHub metadata.
+
+Run this command from the repository root to preview the changes.
+
+```sh
+npx @ci-dokumentor/cli generate --source action.yml --dry-run
+```
+
+Remove `--dry-run` to update `README.md`.
+
 <!-- examples:end -->
 
-> **📖 Full Documentation**: For more details on GitHub Actions integration, see our [GitHub Action documentation](./packages/docs/content/integrations/github-action.md).
+## Documentation
 
-### GitLab CI
-
-```yaml
-generate-docs:
-  stage: docs
-  image: ghcr.io/hoverkraft-tech/ci-dokumentor/cli:latest
-  script:
-    - ci-dokumentor generate --source templates/my-component/template.yml
-  artifacts:
-    paths:
-      - templates/my-component/docs.md
-```
-
-> **📖 Full Documentation**: For more details on GitLab CI integration, see our [GitLab CI documentation](./packages/docs/content/integrations/gitlab-ci.md).
-
-### Dagger.io
-
-```go
-func (m *MyModule) GenerateDocs(ctx context.Context, source *dagger.Directory) *dagger.Directory {
-    return dag.Container().
-  From("ghcr.io/hoverkraft-tech/ci-dokumentor/cli:latest").
-        WithMountedDirectory("/workspace", source).
-        WithWorkdir("/workspace").
-        WithExec([]string{"ci-dokumentor", "generate", "--source", "action.yml"}).
-        Directory("docs")
-}
-```
-
-> **📖 Full Documentation**: For more details on Dagger.io integration, see our [Dagger.io documentation](./packages/docs/content/integrations/dagger.md).
+- [GitHub Action inputs, outputs and examples](./packages/docs/content/integrations/github-action.md)
+- [CLI reference](./packages/docs/content/packages/cli/index.md) and [Docker usage](./packages/docs/content/integrations/docker.md)
+- [GitLab CI pipelines and component templates](./packages/docs/content/packages/cicd/gitlab-ci/index.md#supported-files)
+- [Full documentation](https://hoverkraft-tech.github.io/ci-dokumentor/)
 
 <!-- contributing:start -->
 
