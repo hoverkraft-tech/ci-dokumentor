@@ -1,19 +1,19 @@
 import { resolve } from "node:path";
-import { inject, injectable } from "inversify";
 import {
+  ConcurrencyService,
+  FileReaderAdapter,
+  type FormatterOptions,
   type GenerateSectionsOptions,
   type GeneratorAdapter,
   GeneratorService,
+  type ReaderAdapter,
   type RepositoryOptions,
   type RepositoryOptionsDescriptors,
   type RepositoryProvider,
   RepositoryService,
   type SectionOptionsDescriptors,
-  type FormatterOptions,
-  FileReaderAdapter,
-  ConcurrencyService,
 } from "@ci-dokumentor/core";
-import type { ReaderAdapter } from "@ci-dokumentor/core";
+import { inject, injectable } from "inversify";
 import { LoggerService } from "../logger/logger.service.js";
 import {
   AbstractMultiFileUseCase,
@@ -241,14 +241,14 @@ export class GenerateDocumentationUseCase extends AbstractMultiFileUseCase<Gener
       );
     }
 
-    // Validate destination is not provided when processing multiple files
-    if (resolvedFiles.length > 1 && input.destination) {
-      throw new Error(
-        "--destination option cannot be used when processing multiple files. Destinations will be auto-detected.",
-      );
+    if (resolvedFiles.length > 1) {
+      if (input.destination) {
+        throw new Error(
+          "--destination option cannot be used when processing multiple files. Destinations will be auto-detected.",
+        );
+      }
+      this.checkDestinations(resolvedFiles, input.cicd?.platform);
     }
-
-    if (resolvedFiles.length > 1) this.checkOverlappingSources(resolvedFiles);
 
     const executionContext = this.initializeExecutionContext(
       "documentation generation",
@@ -259,21 +259,30 @@ export class GenerateDocumentationUseCase extends AbstractMultiFileUseCase<Gener
     return this.processFilesConcurrently(input, executionContext);
   }
 
-  // A root action and a repository catalog would concurrently rewrite README.md.
-  private checkOverlappingSources(files: string[]): void {
+  private checkDestinations(files: string[], platform?: string): void {
     const sources = new Set(files.map((file) => resolve(file)));
+    const writers = new Map<string, string>();
     for (const file of files) {
-      const adapter = this.generatorService.autoDetectCicdAdapter(file);
+      const adapter = platform
+        ? this.generatorService.getGeneratorAdapterByPlatform(platform)
+        : this.generatorService.autoDetectCicdAdapter(file);
       if (!adapter) continue;
+
       const destination = adapter.getDocumentationPath(file);
-      if (
-        resolve(file) !== resolve(destination) &&
-        sources.has(resolve(destination))
-      ) {
+      const outputPath = resolve(destination);
+      if (outputPath !== resolve(file) && sources.has(outputPath)) {
         throw new Error(
           `Cannot write ${destination} from ${file} while also using it as a source.`,
         );
       }
+
+      const previous = writers.get(outputPath);
+      if (previous) {
+        throw new Error(
+          `Cannot write ${destination} from both ${previous} and ${file}.`,
+        );
+      }
+      writers.set(outputPath, file);
     }
   }
 

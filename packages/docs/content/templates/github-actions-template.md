@@ -62,8 +62,8 @@ nested sections stop generation before `README.md` is written.
   title, for example `Logo for My Project`. GitHub's automatic social card is omitted.
 - `overview` uses the repository description from **About** on GitHub. Set
   `GITHUB_TOKEN` when running the CLI. The GitHub Action uses `github.token` by
-  default. Clearing the description leaves just the markers. If the lookup fails,
-  `README.md` stays unchanged.
+  default. If GitHub returns no description, only the markers remain.
+  If the request fails, `README.md` stays unchanged.
 - `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
 - `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
 - `generated` adds a short CI Dokumentor attribution. Omit these markers to leave it out.
@@ -75,9 +75,13 @@ nested sections stop generation before `README.md` is written.
 
 Include the component manifests as additional sources to regenerate their
 individual guides in the same run. The catalog always reads the complete set of
-manifests, even when only one guide changes. For a root `action.yml`, generate
-its guide separately with `--destination` set to another file. Both sources
-would otherwise write to `README.md`.
+manifests, even when only one guide changes.
+
+Each source needs its own output file. For example, `ci.yml` and `ci.yaml` in
+the same workflow directory both target `ci.md`. CI Dokumentor stops before
+writing any files if it detects a conflict. To keep a catalog and a root
+`action.yml`, generate the action guide separately with `--destination` set to
+another file.
 
 ## Component Guide
 
