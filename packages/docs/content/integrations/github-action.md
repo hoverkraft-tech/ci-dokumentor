@@ -15,6 +15,7 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
   with:
     # Source manifest file path(s) to handle. Supports:
     # - Single file: `action.yml`
+    # - Repository catalog: `README.md` with section markers
     # - Multiple files (space-separated): `action.yml .github/workflows/ci.yml`
     # - Multiple files (newline-separated): Use multiline YAML string
     # - Glob patterns: `*.yml` or `.github/workflows/*.yml`
@@ -78,6 +79,7 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | --------------------- |
 | **`source`**                | Source manifest file path(s) to handle. Supports:                                                                                                            | **true**     | -                     |
 |                             | - Single file: `action.yml`                                                                                                                                  |              |                       |
+|                             | - Repository catalog: `README.md` with section markers                                                                                                       |              |                       |
 |                             | - Multiple files (space-separated): `action.yml .github/workflows/ci.yml`                                                                                    |              |                       |
 |                             | - Multiple files (newline-separated): Use multiline YAML string                                                                                              |              |                       |
 |                             | - Glob patterns: `*.yml` or `.github/workflows/*.yml`                                                                                                        |              |                       |

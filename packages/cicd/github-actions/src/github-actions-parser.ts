@@ -105,7 +105,11 @@ export type GitHubWorkflowOutput = {
   value: string;
 };
 
-export type GitHubActionsManifest = GitHubAction | GitHubWorkflow;
+export type GitHubActionsManifest = (GitHubAction | GitHubWorkflow) & {
+  internal?: boolean;
+};
+
+const INTERNAL_DIRECTIVE = "# ci-dokumentor: internal";
 
 @injectable()
 export class GitHubActionsParser {
@@ -116,12 +120,26 @@ export class GitHubActionsParser {
 
   isGitHubActionFile(source: string): boolean {
     // Check if the source is a GitHub Action by looking for action.yml or action.yaml
-    return /action\.ya?ml$/i.test(source);
+    return /^action\.ya?ml$/i.test(basename(source));
   }
 
   isGitHubWorkflowFile(source: string): boolean {
     // Check if the source is a GitHub Workflow by looking for .github/workflows/
     return source.includes(".github/workflows/");
+  }
+
+  getDocumentationPath(source: string): string {
+    // For GitHub Actions, the documentation path README.md in the same directory
+    if (this.isGitHubActionFile(source)) {
+      return join(dirname(source), "README.md");
+    }
+
+    // For GitHub Workflows, the documentation path is .github/workflows/[workflow].md
+    if (this.isGitHubWorkflowFile(source)) {
+      return source.replace(/\.ya?ml$/, ".md");
+    }
+
+    throw new Error(`Unsupported source file: ${source}`);
   }
 
   async parseFile(
@@ -155,6 +173,12 @@ export class GitHubActionsParser {
     }
 
     parsed.usesName = this.getUsesName(source, repositoryInfo);
+    if (
+      content.startsWith(INTERNAL_DIRECTIVE + "\n") ||
+      content.startsWith(INTERNAL_DIRECTIVE + "\r\n")
+    ) {
+      parsed.internal = true;
+    }
 
     // Extract description from comments
     const commentsDescription = this.extractDescriptionFromComments(content);
@@ -225,6 +249,7 @@ export class GitHubActionsParser {
     let inCodeFence = false;
 
     for (const line of lines) {
+      if (line.equals(INTERNAL_DIRECTIVE)) continue;
       const trimmedLine = line.trim();
       const trimmedLineIsEmpty = trimmedLine.isEmpty();
 

@@ -1,4 +1,8 @@
-import { SectionIdentifier, ReadableContent } from "@ci-dokumentor/core";
+import {
+  type RepositoryInfo,
+  SectionIdentifier,
+  ReadableContent,
+} from "@ci-dokumentor/core";
 import type { SectionGenerationPayload } from "@ci-dokumentor/core";
 import { injectable } from "inversify";
 import type { GitHubActionsManifest } from "../github-actions-parser.js";
@@ -13,7 +17,9 @@ export class SecuritySectionGenerator extends GitHubActionsSectionGeneratorAdapt
   async generateSection({
     formatterAdapter,
     repositoryProvider,
-  }: SectionGenerationPayload<GitHubActionsManifest>): Promise<ReadableContent> {
+  }: SectionGenerationPayload<
+    GitHubActionsManifest | RepositoryInfo
+  >): Promise<ReadableContent> {
     const securityInfo = await repositoryProvider.getSecurity();
 
     if (!securityInfo?.url) {

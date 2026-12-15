@@ -465,8 +465,13 @@ export class ReadableContent {
     return result;
   }
 
+  /** Slice at byte boundaries returned by search() and getSize(). */
+  sliceBytes(start: number, end?: number): ReadableContent {
+    return new ReadableContent(this.buffer.subarray(start, end));
+  }
+
   /**
-   * Get a portion of the content.
+   * Get a portion of the content by Unicode code point.
    */
   slice(start?: number, end?: number): ReadableContent {
     if (this.isEmpty()) {
@@ -516,7 +521,7 @@ export class ReadableContent {
     const startByte = byteOffsets[startIndex];
     const endByte = byteOffsets[endIndex];
 
-    return new ReadableContent(this.buffer.subarray(startByte, endByte));
+    return this.sliceBytes(startByte, endByte);
   }
 
   isMultiLine(): boolean {
