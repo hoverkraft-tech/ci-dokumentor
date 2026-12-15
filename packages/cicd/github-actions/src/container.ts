@@ -1,5 +1,6 @@
 import {
   type Container,
+  type SectionGeneratorAdapter,
   GENERATOR_ADAPTER_IDENTIFIER,
   MIGRATION_ADAPTER_IDENTIFIER,
   initContainer as coreInitContainer,
@@ -7,24 +8,34 @@ import {
 import { Container as InversifyContainer } from "inversify";
 import { initContainer as gitInitContainer } from "@ci-dokumentor/repository-git";
 import { initContainer as githubInitContainer } from "@ci-dokumentor/repository-github";
-import { GitHubActionsParser } from "./github-actions-parser.js";
+import {
+  type GitHubActionsManifest,
+  GitHubActionsParser,
+} from "./github-actions-parser.js";
 import {
   GitHubActionsGeneratorAdapter,
   GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER,
 } from "./github-actions-generator.adapter.js";
 
-import { RepositoryReadme, REPOSITORY_SECTIONS } from "./repository-readme.js";
-import { ComponentCatalog } from "./component-catalog.js";
+import {
+  type CatalogSource,
+  CATALOG_SECTIONS,
+  RepositoryCatalogGenerator,
+} from "./catalog/repository-catalog-generator.js";
+import { ComponentIndex } from "./catalog/component-index.js";
+import { CatalogHeaderSectionGenerator } from "./catalog/section/header-section-generator.adapter.js";
+import { CatalogOverviewSectionGenerator } from "./catalog/section/overview-section-generator.adapter.js";
+import { ActionsSectionGenerator } from "./catalog/section/actions-section-generator.adapter.js";
+import { WorkflowsSectionGenerator } from "./catalog/section/workflows-section-generator.adapter.js";
 
-// Section generators
-import { HeaderSectionGenerator } from "./section/header-section-generator.adapter.js";
+import { ComponentHeaderSectionGenerator } from "./component/section/header-section-generator.adapter.js";
+import { ComponentOverviewSectionGenerator } from "./component/section/overview-section-generator.adapter.js";
+import { UsageSectionGenerator } from "./component/section/usage-section-generator.adapter.js";
+import { InputsSectionGenerator } from "./component/section/inputs-section-generator.adapter.js";
+import { OutputsSectionGenerator } from "./component/section/outputs-section-generator.adapter.js";
+import { SecretsSectionGenerator } from "./component/section/secrets-section-generator.adapter.js";
+import { ExamplesSectionGenerator } from "./component/section/examples-section-generator.adapter.js";
 import { BadgesSectionGenerator } from "./section/badges-section-generator.adapter.js";
-import { OverviewSectionGenerator } from "./section/overview-section-generator.adapter.js";
-import { UsageSectionGenerator } from "./section/usage-section-generator.adapter.js";
-import { InputsSectionGenerator } from "./section/inputs-section-generator.adapter.js";
-import { OutputsSectionGenerator } from "./section/outputs-section-generator.adapter.js";
-import { SecretsSectionGenerator } from "./section/secrets-section-generator.adapter.js";
-import { ExamplesSectionGenerator } from "./section/examples-section-generator.adapter.js";
 import { ContributingSectionGenerator } from "./section/contributing-section-generator.adapter.js";
 import { SecuritySectionGenerator } from "./section/security-section-generator.adapter.js";
 import { LicenseSectionGenerator } from "./section/license-section-generator.adapter.js";
@@ -56,21 +67,45 @@ export function initContainer(
     return targetContainer;
   }
 
-  // Bind GitHub Actions specific services only
-  // Bind parser
   targetContainer.bind(GitHubActionsParser).toSelf().inSingletonScope();
+  targetContainer.bind(ComponentIndex).toSelf().inSingletonScope();
+  targetContainer.bind(RepositoryCatalogGenerator).toSelf();
 
-  targetContainer.bind(ComponentCatalog).toSelf();
-  targetContainer.bind(RepositoryReadme).toSelf();
-  for (const section of [
-    HeaderSectionGenerator,
-    BadgesSectionGenerator,
-    OverviewSectionGenerator,
+  const footer = [
     ContributingSectionGenerator,
     SecuritySectionGenerator,
     LicenseSectionGenerator,
+    GeneratedSectionGenerator,
+  ];
+  for (const section of [
+    CatalogHeaderSectionGenerator,
+    BadgesSectionGenerator,
+    CatalogOverviewSectionGenerator,
+    WorkflowsSectionGenerator,
+    ActionsSectionGenerator,
+    ...footer,
   ]) {
-    targetContainer.bind(REPOSITORY_SECTIONS).to(section);
+    targetContainer
+      .bind<SectionGeneratorAdapter<CatalogSource>>(CATALOG_SECTIONS)
+      .to(section);
+  }
+
+  for (const section of [
+    ComponentHeaderSectionGenerator,
+    BadgesSectionGenerator,
+    ComponentOverviewSectionGenerator,
+    UsageSectionGenerator,
+    InputsSectionGenerator,
+    SecretsSectionGenerator,
+    OutputsSectionGenerator,
+    ExamplesSectionGenerator,
+    ...footer,
+  ]) {
+    targetContainer
+      .bind<SectionGeneratorAdapter<GitHubActionsManifest>>(
+        GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER,
+      )
+      .to(section);
   }
 
   // Bind generator
@@ -81,44 +116,6 @@ export function initContainer(
   targetContainer
     .bind(GENERATOR_ADAPTER_IDENTIFIER)
     .toService(GitHubActionsGeneratorAdapter);
-
-  // Bind section generators
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(HeaderSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(BadgesSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(OverviewSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(UsageSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(InputsSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(SecretsSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(OutputsSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(ExamplesSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(ContributingSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(SecuritySectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(LicenseSectionGenerator);
-  targetContainer
-    .bind(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
-    .to(GeneratedSectionGenerator);
 
   // Bind migration adapters to the container
   targetContainer.bind(ActionDocsMigrationAdapter).toSelf().inSingletonScope();

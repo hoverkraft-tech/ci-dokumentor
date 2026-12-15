@@ -5,24 +5,35 @@ import {
   type ReaderAdapter,
   type RepositoryInfo,
   type SectionGeneratorAdapter,
-  SectionIdentifier,
+  type SectionIdentifier,
   ReadableContent,
 } from "@ci-dokumentor/core";
 import { inject, injectable, multiInject } from "inversify";
-import { ComponentCatalog } from "./component-catalog.js";
 
-export const REPOSITORY_SECTIONS = Symbol("RepositorySections");
+export const CATALOG_SECTIONS = Symbol("CatalogSections");
 
-/** Only replace explicitly marked sections, in one write after every section succeeds. */
+export interface CatalogSource extends RepositoryInfo {
+  sectionContent: ReadableContent;
+}
+
+/** Replace marked sections in one write after every section succeeds. */
 @injectable()
-export class RepositoryReadme {
+export class RepositoryCatalogGenerator {
+  readonly generators: ReadonlyMap<
+    string,
+    SectionGeneratorAdapter<CatalogSource>
+  >;
+
   constructor(
     @inject(FILE_READER_ADAPTER_IDENTIFIER)
     private readonly reader: ReaderAdapter,
-    @inject(ComponentCatalog) private readonly catalog: ComponentCatalog,
-    @multiInject(REPOSITORY_SECTIONS)
-    private readonly metadata: SectionGeneratorAdapter<RepositoryInfo>[],
-  ) {}
+    @multiInject(CATALOG_SECTIONS)
+    sections: SectionGeneratorAdapter<CatalogSource>[],
+  ) {
+    this.generators = new Map(
+      sections.map((section) => [section.getSectionIdentifier(), section]),
+    );
+  }
 
   async generate({
     source,
@@ -30,10 +41,10 @@ export class RepositoryReadme {
     rendererAdapter,
     repositoryProvider,
   }: Parameters<GeneratorAdapter["generateDocumentation"]>[0]): Promise<void> {
-    const manifest = await repositoryProvider.getRepositoryInfo();
+    const repository = await repositoryProvider.getRepositoryInfo();
     const destination = rendererAdapter.getDestination();
     if (
-      resolve(source) !== join(manifest.rootDir, "README.md") ||
+      resolve(source) !== join(repository.rootDir, "README.md") ||
       resolve(destination) !== resolve(source)
     ) {
       throw new Error(
@@ -42,52 +53,24 @@ export class RepositoryReadme {
     }
     const input = await this.reader.readResource(source);
     const formatterAdapter = rendererAdapter.getFormatterAdapter();
-    const payload = {
-      manifest,
-      formatterAdapter,
-      repositoryProvider,
-      destination,
-    };
-    const generators = new Map(
-      this.metadata.map((generator) => [
-        generator.getSectionIdentifier(),
-        generator,
-      ]),
-    );
-    const targets = [
-      SectionIdentifier.Actions,
-      SectionIdentifier.Workflows,
-      ...generators.keys(),
-    ];
-    const ranges = this.findSections(input, targets);
+    const ranges = this.findSections(input);
     let output = ReadableContent.empty();
     let offset = 0;
-    for (const { id, start, end } of ranges) {
+    for (const { id, generator, start, end } of ranges) {
       if (sections.includeSections && !sections.includeSections.includes(id))
         continue;
       if (sections.excludeSections?.includes(id)) continue;
-      let content: ReadableContent;
-      if (
-        id === SectionIdentifier.Actions ||
-        id === SectionIdentifier.Workflows
-      ) {
-        content = await this.catalog.generate(id, manifest, formatterAdapter);
-      } else {
-        const generator = generators.get(id);
-        if (!generator) continue;
-        generator.setSectionOptions(sections.sectionConfig?.[id] ?? {});
-        let sectionPayload = payload;
-        if (id === SectionIdentifier.Header) {
-          const header = input.sliceBytes(start, end);
-          const title = header.match(/^# (.+)$/m)?.[1].trim();
-          if (title)
-            sectionPayload = {
-              ...payload,
-              manifest: { ...manifest, name: title },
-            };
-        }
-        content = await generator.generateSection(sectionPayload);
-      }
+
+      generator.setSectionOptions(sections.sectionConfig?.[id] ?? {});
+      const content = await generator.generateSection({
+        manifest: {
+          ...repository,
+          sectionContent: input.sliceBytes(start, end),
+        },
+        formatterAdapter,
+        repositoryProvider,
+        destination,
+      });
       let section = formatterAdapter.section(id, content).trim();
       if (
         input.includesAt(
@@ -105,8 +88,13 @@ export class RepositoryReadme {
     );
   }
 
-  private findSections(input: ReadableContent, targets: SectionIdentifier[]) {
-    const ranges: { id: SectionIdentifier; start: number; end: number }[] = [];
+  private findSections(input: ReadableContent) {
+    const ranges: {
+      id: SectionIdentifier;
+      generator: SectionGeneratorAdapter<CatalogSource>;
+      start: number;
+      end: number;
+    }[] = [];
     let open: { id: SectionIdentifier; start: number } | undefined;
     let fence: string | undefined;
     let start = 0;
@@ -124,8 +112,10 @@ export class RepositoryReadme {
         continue;
       }
       const marker = line.match(/^<!-- (\w+):(start|end) -->$/);
-      const id = targets.find((target) => target === marker?.[1]);
-      if (!marker || !id) continue;
+      if (!marker) continue;
+      const generator = this.generators.get(marker[1]);
+      if (!generator) continue;
+      const id = generator.getSectionIdentifier();
       if (
         marker[2] === "start" &&
         !open &&
@@ -133,7 +123,7 @@ export class RepositoryReadme {
       ) {
         open = { id, start: offset };
       } else if (marker[2] === "end" && open?.id === id) {
-        ranges.push({ ...open, end: offset + line.getSize() });
+        ranges.push({ ...open, generator, end: offset + line.getSize() });
         open = undefined;
       } else {
         throw new Error(`Invalid README marker for ${id}`);

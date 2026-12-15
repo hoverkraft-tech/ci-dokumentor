@@ -23,10 +23,13 @@ import {
   RepositoryProviderMockFactory,
   VersionServiceMockFactory,
 } from "@ci-dokumentor/core/tests";
-import type { GitHubAction, GitHubWorkflow } from "../github-actions-parser.js";
-import { initTestContainer } from "../container.js";
-import { GitHubActionMockFactory } from "../../__tests__/github-action-mock.factory.js";
-import { GitHubWorkflowMockFactory } from "../../__tests__/github-workflow-mock.factory.js";
+import type {
+  GitHubAction,
+  GitHubWorkflow,
+} from "../../github-actions-parser.js";
+import { initTestContainer } from "../../container.js";
+import { GitHubActionMockFactory } from "../../../__tests__/github-action-mock.factory.js";
+import { GitHubWorkflowMockFactory } from "../../../__tests__/github-workflow-mock.factory.js";
 import { ExamplesSectionGenerator } from "./examples-section-generator.adapter.js";
 
 describe("ExamplesSectionGenerator", () => {

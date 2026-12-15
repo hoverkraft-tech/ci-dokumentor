@@ -85,9 +85,21 @@ Located in `packages/cicd/`, these packages handle:
 
 ### GitHub Actions CI/CD Platform (`packages/cicd/github-actions/`)
 
-- **GitHubActionsParser**: Parses GitHub Actions and workflow files
-- **GitHubActionsGeneratorAdapter**: Generates documentation for GitHub Actions
-- **Section Generators**: Various section generators for different parts of documentation
+- **GitHubActionsParser** parses GitHub Actions and workflow files.
+- **GitHubActionsGeneratorAdapter** selects a documentation target from the source path.
+
+The GitHub Actions package registers two sets of section generators in `src/container.ts`.
+
+- `catalog/` updates marked sections in the root `README.md`. `RepositoryCatalogGenerator`
+  preserves the marker order and surrounding text. `ComponentIndex` discovers public
+  manifests for the reusable workflow and action tables.
+- `component/section/` generates guides from individual action and workflow manifests.
+- `section/` contains shared generators for badges, contributing guidelines,
+  security, license and attribution.
+
+Header and Overview have separate implementations for each target. Both reuse
+the core formatting mixins. The catalog reads the About description through the
+repository provider. The component guide reads the parsed manifest.
 
 ## Dependency Management
 

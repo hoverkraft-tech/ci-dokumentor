@@ -14,10 +14,10 @@ import type {
   GitHubWorkflow,
   GitHubActionOutput,
   GitHubActionsManifest,
-} from "../github-actions-parser.js";
-import { GitHubActionMockFactory } from "../../__tests__/github-action-mock.factory.js";
-import { initTestContainer } from "../container.js";
-import { GitHubWorkflowMockFactory } from "../../__tests__/github-workflow-mock.factory.js";
+} from "../../github-actions-parser.js";
+import { GitHubActionMockFactory } from "../../../__tests__/github-action-mock.factory.js";
+import { initTestContainer } from "../../container.js";
+import { GitHubWorkflowMockFactory } from "../../../__tests__/github-workflow-mock.factory.js";
 import { OutputsSectionGenerator } from "./outputs-section-generator.adapter.js";
 
 describe("OutputsSectionGenerator", () => {

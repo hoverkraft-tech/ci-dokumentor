@@ -6,25 +6,19 @@ import {
 } from "@ci-dokumentor/core";
 import { icons } from "feather-icons";
 import { injectable } from "inversify";
-import type { GitHubActionsManifest } from "../github-actions-parser.js";
-import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
-
-type HeaderSource = GitHubActionsManifest | RepositoryInfo;
+import type { GitHubActionsManifest } from "../../github-actions-parser.js";
+import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 
 @injectable()
-export class HeaderSectionGenerator extends HeaderSectionMixin<
-  HeaderSource,
+export class ComponentHeaderSectionGenerator extends HeaderSectionMixin<
+  GitHubActionsManifest,
   typeof GitHubActionsSectionGeneratorAdapter
 >(GitHubActionsSectionGeneratorAdapter) {
   public override generateTitle(
     formatterAdapter: FormatterAdapter,
-    manifest: HeaderSource,
+    manifest: GitHubActionsManifest,
     repositoryInfo: RepositoryInfo,
   ): ReadableContent {
-    if ("rootDir" in manifest) {
-      return formatterAdapter.heading(new ReadableContent(manifest.name), 1);
-    }
-
     const title = this.getTitlePrefix(manifest).append(
       this.getDisplayName(manifest, repositoryInfo),
     );
@@ -37,26 +31,10 @@ export class HeaderSectionGenerator extends HeaderSectionMixin<
     return formatterAdapter.heading(headingContent, 1);
   }
 
-  public override generateLogoImpl(
-    formatter: FormatterAdapter,
-    manifest: HeaderSource,
-    logo: string | undefined,
-    destination: string | undefined,
+  public override getLogoAltText(
+    manifest: GitHubActionsManifest,
   ): ReadableContent {
-    // Skip GitHub's automatic social card when the repository has no logo.
-    if (
-      "rootDir" in manifest &&
-      logo?.startsWith("https://opengraph.githubassets.com/")
-    ) {
-      return ReadableContent.empty();
-    }
-    return super.generateLogoImpl(formatter, manifest, logo, destination);
-  }
-
-  public override getLogoAltText(manifest: HeaderSource): ReadableContent {
-    return "rootDir" in manifest
-      ? new ReadableContent(manifest.fullName)
-      : this.getDisplayName(manifest);
+    return this.getDisplayName(manifest);
   }
 
   private getDisplayName(

@@ -3,10 +3,10 @@ import {
   AbstractGeneratorAdapter,
   type RepositoryInfo,
   type GeneratorAdapter,
-  SectionIdentifier,
   type SectionGeneratorAdapter,
+  type SectionOptionsDescriptors,
 } from "@ci-dokumentor/core";
-import { RepositoryReadme } from "./repository-readme.js";
+import { RepositoryCatalogGenerator } from "./catalog/repository-catalog-generator.js";
 import { inject, multiInject } from "inversify";
 import {
   type GitHubActionsManifest,
@@ -26,7 +26,8 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
     public readonly gitHubActionsParser: GitHubActionsParser,
     @multiInject(GITHUB_ACTIONS_SECTION_GENERATOR_ADAPTER_IDENTIFIER)
     sectionGeneratorAdapters: SectionGeneratorAdapter<GitHubActionsManifest>[],
-    @inject(RepositoryReadme) private readonly readme: RepositoryReadme,
+    @inject(RepositoryCatalogGenerator)
+    private readonly catalog: RepositoryCatalogGenerator,
   ) {
     super(sectionGeneratorAdapters);
   }
@@ -63,18 +64,22 @@ export class GitHubActionsGeneratorAdapter extends AbstractGeneratorAdapter<GitH
   }
 
   override getSupportedSections(): string[] {
-    return [
-      ...super.getSupportedSections(),
-      SectionIdentifier.Actions,
-      SectionIdentifier.Workflows,
-    ];
+    return Object.keys(this.getSectionsOptions());
+  }
+
+  override getSectionsOptions(): Record<string, SectionOptionsDescriptors> {
+    const options = super.getSectionsOptions();
+    for (const [id, section] of this.catalog.generators) {
+      options[id] ??= section.getSectionOptions();
+    }
+    return options;
   }
 
   override generateDocumentation(
     options: Parameters<GeneratorAdapter["generateDocumentation"]>[0],
   ): Promise<void> {
     if (basename(options.source) === "README.md") {
-      return this.readme.generate(options);
+      return this.catalog.generate(options);
     }
     return super.generateDocumentation(options);
   }
