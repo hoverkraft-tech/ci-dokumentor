@@ -4,9 +4,11 @@ description: Complete template for GitHub Actions documentation with all availab
 sidebar_position: 2
 ---
 
-This template provides all available documentation sections for GitHub Actions. Copy and paste the sections you need into your README.md or documentation file.
+CI Dokumentor chooses a template from the source file. Use the root
+`README.md` for a [Repository Catalog](#repository-catalog) or a single action
+or workflow manifest for a [Component Guide](#component-guide).
 
-## Repository catalog
+## Repository Catalog
 
 For a repository with several actions or reusable workflows, place one pair of
 markers per section on separate lines in the root `README.md`. The order of the
@@ -37,6 +39,9 @@ project-specific links outside the markers.
 
 <!-- license:start -->
 <!-- license:end -->
+
+<!-- generated:start -->
+<!-- generated:end -->
 ```
 
 Run these commands from the repository root. In the GitHub Action, set
@@ -60,6 +65,7 @@ nested sections stop generation before `README.md` is written.
   `README.md` stays unchanged.
 - `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
 - `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
+- `generated` adds a short CI Dokumentor attribution. Omit these markers to leave it out.
 - Entries link to the component guide and use the manifest name and first
   sentence of its description. Describe a workflow in its opening YAML comments.
 - Paths under `internal`, `node_modules` or `dist` and names starting with an
@@ -68,10 +74,17 @@ nested sections stop generation before `README.md` is written.
 
 Include the component manifests as additional sources to regenerate their
 individual guides in the same run. The catalog always reads the complete set of
-manifests, even when only one guide changes. For a root `action.yml`, generate its guide separately with `--destination` set
-to another file. Both sources would otherwise write to `README.md`.
+manifests, even when only one guide changes. For a root `action.yml`, generate
+its guide separately with `--destination` set to another file. Both sources
+would otherwise write to `README.md`.
 
-## Complete Template
+## Component Guide
+
+Use an action or workflow manifest as the source. Its `overview` uses the
+action description and opening comments, or the workflow's opening comments.
+For workflows, this section also lists required permissions.
+
+### Complete Template
 
 ```markdown
 <!-- header:start -->
@@ -100,13 +113,13 @@ to another file. Both sources would otherwise write to `README.md`.
 <!-- generated:end -->
 ```
 
-## Available Sections
+### Available Sections
 
 | Section        | Description                                           |
 | -------------- | ----------------------------------------------------- |
 | `header`       | Action name and branding                              |
 | `badges`       | Status badges and marketplace links                   |
-| `overview`     | Description and key features                          |
+| `overview`     | Manifest description and workflow permissions         |
 | `usage`        | Basic usage examples                                  |
 | `inputs`       | Input parameter documentation                         |
 | `secrets`      | Required secrets documentation (For GitHub Workflows) |

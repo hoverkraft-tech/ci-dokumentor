@@ -12,8 +12,8 @@ import {
   ReadableContent,
 } from "@ci-dokumentor/core";
 import type { FormatterAdapter, ReaderAdapter } from "@ci-dokumentor/core";
-import type { GitHubActionsManifest } from "../github-actions-parser.js";
-import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
+import type { GitHubActionsManifest } from "../../github-actions-parser.js";
+import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 
 export type ExamplesSectionOptions = SectionOptions & {
   version?: string;

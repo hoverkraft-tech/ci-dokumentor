@@ -11,8 +11,8 @@ import type {
   GitHubActionsManifest,
   GitHubWorkflow,
   GitHubWorkflowOutput,
-} from "../github-actions-parser.js";
-import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
+} from "../../github-actions-parser.js";
+import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 
 @injectable()
 export class OutputsSectionGenerator extends GitHubActionsSectionGeneratorAdapter {

@@ -12,8 +12,9 @@ import type {
   GitHubWorkflow,
 } from "../github-actions-parser.js";
 
-export abstract class GitHubActionsSectionGeneratorAdapter
-  implements SectionGeneratorAdapter<GitHubActionsManifest>
+export abstract class GitHubActionsSectionGeneratorAdapter<
+  TSource = GitHubActionsManifest,
+> implements SectionGeneratorAdapter<TSource>
 {
   abstract getSectionIdentifier(): SectionIdentifier;
 
@@ -21,7 +22,7 @@ export abstract class GitHubActionsSectionGeneratorAdapter
    * Generate section content using a structured payload object
    */
   abstract generateSection(
-    payload: SectionGenerationPayload<GitHubActionsManifest>,
+    payload: SectionGenerationPayload<TSource>,
   ): Promise<ReadableContent>;
 
   /**

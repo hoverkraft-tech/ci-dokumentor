@@ -4,124 +4,49 @@ description: GitHub Actions-specific CI/CD manifest parsing and documentation ge
 sidebar_position: 5
 ---
 
-The `@ci-dokumentor/cicd-github-actions` package provides GitHub Actions-specific CI/CD manifest parsing and documentation generation capabilities.
-
-## Overview
-
-This package provides:
-
-- **GitHub Actions Parser** - Parses `action.yml` and workflow files
-- **Documentation Generator** - Generates comprehensive documentation for GitHub Actions
-- **Section Generators** - Modular documentation section generators
-- **Workflow Support** - Handles both actions and workflows
+The `@ci-dokumentor/cicd-github-actions` package generates repository catalogs
+and component guides from GitHub Actions manifests.
 
 ## Installation
 
-```bash
-# Usually installed as a dependency of other packages
-npm install @ci-dokumentor/cicd-github-actions
-```
+The [CI Dokumentor CLI](../../cli/index.md#installation) includes GitHub Actions
+support. Use the same source paths in the CLI and the
+[GitHub Action](../../../integrations/github-action.md).
 
 ## Key Components
 
 ### GitHubActionsGeneratorAdapter
 
-The main generator adapter for GitHub Actions:
+CI Dokumentor selects the documentation target from the source path.
 
-```typescript
-import { GitHubActionsGeneratorAdapter } from "@ci-dokumentor/cicd-github-actions";
-
-class GitHubActionsGeneratorAdapter implements GeneratorAdapter {
-  getPlatformName(): string; // Returns 'github-actions'
-  supportsSource(source: string): boolean; // Checks if file is supported
-  // Generates documentation for the provided source using the provided
-  // FormatterAdapter and OutputAdapter. The adapter writes files via the
-  // OutputAdapter and does not return the destination path. The higher-level
-  // GeneratorService determines the destination (using the adapter's
-  // `getDocumentationPath`) and returns it to callers.
-  generateDocumentation(args: {
-    source: string;
-    sections: GenerateSectionsOptions;
-    formatterAdapter: FormatterAdapter;
-    outputAdapter: OutputAdapter;
-    repositoryProvider: RepositoryProvider;
-  }): Promise<void>;
-}
-```
+| Target                                                                                 | Source                           | Default destination                |
+| -------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------- |
+| [Repository Catalog](../../../templates/github-actions-template.md#repository-catalog) | Root `README.md`                 | Marked sections in the same file   |
+| [Component Guide](../../../templates/github-actions-template.md#component-guide)       | `action.yml` or `action.yaml`    | `README.md` next to the manifest   |
+| [Component Guide](../../../templates/github-actions-template.md#component-guide)       | Workflow in `.github/workflows/` | Markdown file next to the workflow |
 
 ### GitHubActionsParser
 
-Parses GitHub Actions and workflow files:
-
-```typescript
-import { GitHubActionsParser } from "@ci-dokumentor/cicd-github-actions";
-
-// Parses action.yml files into GitHubAction objects
-// Parses workflow files into GitHubWorkflow objects
-// Extracts descriptions from YAML comments at the beginning of files
-// For actions: Combines the description field with top comments for extended descriptions
-// For workflows: Uses top comments as the description (no description field in manifest)
-```
+The parser combines an action's `description` with its opening YAML comments.
+For a workflow, it reads the description from the opening comments. The catalog
+uses the first sentence to link to the full guide.
 
 ## Section Generators
 
-The package includes the following section generators:
+Each target has its own Header and Overview.
 
-### Core Sections
-
-- **HeaderSectionGenerator** - Action/workflow title and description
-- **BadgesSectionGenerator** - Status badges and shields (supports custom badges via `--extra-badges`)
-- **OverviewSectionGenerator** - General information and summary
-
-### Action-Specific Sections
-
-- **UsageSectionGenerator** - Usage examples and code snippets
-- **InputsSectionGenerator** - Input parameters documentation
-- **OutputsSectionGenerator** - Output values documentation
-
-### Workflow-Specific Sections
-
-- **SecretsSectionGenerator** - Required secrets documentation
-
-### Additional Sections
-
-- **ExamplesSectionGenerator** - Detailed usage examples
-- **ContributingSectionGenerator** - Contributing guidelines
-- **SecuritySectionGenerator** - Security considerations
-- **LicenseSectionGenerator** - License information
-- **GeneratedSectionGenerator** - CI Dokumentor attribution
-
-## Features
-
-### File Support
-
-Supports parsing of:
-
-- The root `README.md` with [repository section markers](../../../templates/github-actions-template.md#repository-catalog)
-- `action.yml` and `action.yaml` files
-- GitHub workflow files in `.github/workflows/`
-- Action descriptions from both the `description` field and top YAML comments (combined for extended descriptions)
-- Workflow descriptions from top YAML comments
-- Composite actions
-- Docker-based actions
-- JavaScript/TypeScript actions
-
-### Documentation Generation
-
-Generates:
-
-- Comprehensive README.md files
-- Usage examples with proper YAML syntax
-- Input/output parameter tables
-- Security considerations
-- Contributing guidelines
-- Configurable badge sections with support for custom badges
+- The **Repository Catalog** preserves the project title, reads the repository
+  description from GitHub About and lists reusable workflows and public actions.
+- A **Component Guide** describes a single manifest. It includes usage, inputs,
+  outputs and examples. Workflow guides can also include permissions and secrets.
+- Both targets share badges, contributing guidelines, security, license and
+  CI Dokumentor attribution.
 
 ### Badge Generation
 
-The `BadgesSectionGenerator` automatically creates badges for:
+The shared `BadgesSectionGenerator` supports these badges.
 
-- **GitHub Actions Marketplace** - Links to the marketplace page
+- **GitHub Actions Marketplace** - Marketplace link for action guides only
 - **Release badges** - Latest release version from GitHub
 - **License badges** - Repository license information
 - **Social badges** - GitHub stars count
@@ -145,7 +70,7 @@ const container = initContainer();
 - `@ci-dokumentor/core` - Core abstractions and services
 - `@ci-dokumentor/repository-git` - Git repository functionality
 - `@ci-dokumentor/repository-github` - GitHub repository features
-- `js-yaml` - YAML parsing
+- `yaml` - YAML parsing
 - `inversify` - Dependency injection
 
 ## Related Packages

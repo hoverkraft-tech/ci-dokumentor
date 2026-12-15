@@ -9,16 +9,19 @@ import {
   RepositoryInfoMockFactory,
   RepositoryProviderMockFactory,
 } from "@ci-dokumentor/core/tests";
-import type { GitHubAction, GitHubWorkflow } from "../github-actions-parser.js";
-import { GitHubActionMockFactory } from "../../__tests__/github-action-mock.factory.js";
-import { initTestContainer } from "../container.js";
-import { HeaderSectionGenerator } from "./header-section-generator.adapter.js";
+import type {
+  GitHubAction,
+  GitHubWorkflow,
+} from "../../github-actions-parser.js";
+import { GitHubActionMockFactory } from "../../../__tests__/github-action-mock.factory.js";
+import { initTestContainer } from "../../container.js";
+import { ComponentHeaderSectionGenerator } from "./header-section-generator.adapter.js";
 
-describe("HeaderSectionGenerator", () => {
+describe("ComponentHeaderSectionGenerator", () => {
   let mockRepositoryProvider: Mocked<RepositoryProvider>;
   let formatterAdapter: FormatterAdapter;
 
-  let generator: HeaderSectionGenerator;
+  let generator: ComponentHeaderSectionGenerator;
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -30,7 +33,7 @@ describe("HeaderSectionGenerator", () => {
     const container = initTestContainer();
     formatterAdapter = container.get(MarkdownFormatterAdapter);
 
-    generator = new HeaderSectionGenerator();
+    generator = new ComponentHeaderSectionGenerator();
   });
 
   afterEach(() => {
@@ -48,25 +51,6 @@ describe("HeaderSectionGenerator", () => {
   });
 
   describe("generateSection", () => {
-    it("uses the repository name without a component prefix or a GitHub preview card", async () => {
-      // Arrange
-      const manifest = RepositoryInfoMockFactory.create({ name: "my_CI" });
-      mockRepositoryProvider.getLogo.mockResolvedValue(
-        "https://opengraph.githubassets.com/hash/owner/my_CI",
-      );
-
-      // Act
-      const result = await generator.generateSection({
-        formatterAdapter,
-        manifest,
-        repositoryProvider: mockRepositoryProvider,
-        destination: "README.md",
-      });
-
-      // Assert
-      expect(result.toString()).toBe("# my_CI\n");
-    });
-
     describe("with GitHub Action manifest", () => {
       it("should generate header section for GitHub Action without logo", async () => {
         // Arrange

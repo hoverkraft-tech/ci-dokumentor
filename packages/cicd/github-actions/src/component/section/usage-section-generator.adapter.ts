@@ -20,8 +20,8 @@ import type {
   GitHubWorkflowCallInput,
   GitHubWorkflowDispatchInput,
   GitHubWorkflowSecret,
-} from "../github-actions-parser.js";
-import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
+} from "../../github-actions-parser.js";
+import { GitHubActionsSectionGeneratorAdapter } from "../../section/github-actions-section-generator.adapter.js";
 
 export interface UsageSectionOptions extends SectionOptions {
   version?: string;

@@ -14,16 +14,16 @@ import type {
   GitHubAction,
   GitHubActionsManifest,
   GitHubWorkflow,
-} from "../github-actions-parser.js";
-import { GitHubActionMockFactory } from "../../__tests__/github-action-mock.factory.js";
-import { GitHubWorkflowMockFactory } from "../../__tests__/github-workflow-mock.factory.js";
-import { OverviewSectionGenerator } from "./overview-section-generator.adapter.js";
+} from "../../github-actions-parser.js";
+import { GitHubActionMockFactory } from "../../../__tests__/github-action-mock.factory.js";
+import { GitHubWorkflowMockFactory } from "../../../__tests__/github-workflow-mock.factory.js";
+import { ComponentOverviewSectionGenerator } from "./overview-section-generator.adapter.js";
 
-describe("OverviewSectionGenerator", () => {
+describe("ComponentOverviewSectionGenerator", () => {
   let mockRepositoryProvider: Mocked<RepositoryProvider>;
   let formatterAdapter: FormatterAdapter;
 
-  let generator: OverviewSectionGenerator;
+  let generator: ComponentOverviewSectionGenerator;
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -35,7 +35,7 @@ describe("OverviewSectionGenerator", () => {
     const container = initTestContainer();
     formatterAdapter = container.get(MarkdownFormatterAdapter);
 
-    generator = new OverviewSectionGenerator();
+    generator = new ComponentOverviewSectionGenerator();
   });
 
   afterEach(() => {
@@ -720,7 +720,7 @@ Workflow with mixed permission levels
             repositoryProvider: mockRepositoryProvider,
             destination: "README.md",
           }),
-        ).rejects.toThrow("An overview requires a manifest or repository.");
+        ).rejects.toThrow("An overview requires a manifest.");
       });
 
       it("should handle manifest without description property", async () => {
