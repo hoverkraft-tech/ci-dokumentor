@@ -63,6 +63,7 @@ export function initContainer(
   targetContainer.bind(ComponentCatalog).toSelf();
   targetContainer.bind(RepositoryReadme).toSelf();
   for (const section of [
+    HeaderSectionGenerator,
     BadgesSectionGenerator,
     ContributingSectionGenerator,
     SecuritySectionGenerator,

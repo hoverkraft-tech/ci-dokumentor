@@ -48,6 +48,25 @@ describe("HeaderSectionGenerator", () => {
   });
 
   describe("generateSection", () => {
+    it("uses the repository name without a component prefix or a GitHub preview card", async () => {
+      // Arrange
+      const manifest = RepositoryInfoMockFactory.create({ name: "my_CI" });
+      mockRepositoryProvider.getLogo.mockResolvedValue(
+        "https://opengraph.githubassets.com/hash/owner/my_CI",
+      );
+
+      // Act
+      const result = await generator.generateSection({
+        formatterAdapter,
+        manifest,
+        repositoryProvider: mockRepositoryProvider,
+        destination: "README.md",
+      });
+
+      // Assert
+      expect(result.toString()).toBe("# my_CI\n");
+    });
+
     describe("with GitHub Action manifest", () => {
       it("should generate header section for GitHub Action without logo", async () => {
         // Arrange

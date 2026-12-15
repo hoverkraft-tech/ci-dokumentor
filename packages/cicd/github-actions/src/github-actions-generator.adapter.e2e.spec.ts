@@ -125,15 +125,19 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
       );
     });
 
-    it("keeps example markers literal and uses repository badges without a marketplace link", async () => {
+    it("keeps examples and the project title while refreshing the logo and repository badges", async () => {
       // Arrange
       const example =
         "~~~md\n<!-- actions:start -->\n<!-- actions:end -->\n~~~\n";
       write(
         "README.md",
-        example + "<!-- badges:start -->\n<!-- badges:end -->\n",
+        example +
+          "<!-- header:start -->\n# Project 🚀\nOld logo\n<!-- header:end -->\n\n<!-- badges:start -->\n<!-- badges:end -->\n",
       );
       write("actions/invalid/action.yml", "invalid: [");
+      vi.spyOn(repositoryProvider, "getLogo").mockResolvedValue(
+        `file://${join(rootPath, ".github/logo.svg")}`,
+      );
       vi.spyOn(repositoryProvider, "getLicense").mockResolvedValue(undefined);
       vi.spyOn(repositoryProvider, "getContributing").mockResolvedValue(
         undefined,
@@ -144,6 +148,10 @@ describe("GitHubActionsGeneratorAdapter - Integration Tests", () => {
 
       // Assert
       expect(readme).toContain(example);
+      expect(readme).toContain("<!-- header:start -->\n\n# Project 🚀\n");
+      expect(readme).toContain('<img src=".github/logo.svg"');
+      expect(readme).not.toContain("Old logo");
+      expect(await generate()).toBe(readme);
       expect(readme).toContain("[![Release]");
       expect(readme).not.toContain("Marketplace");
     });
