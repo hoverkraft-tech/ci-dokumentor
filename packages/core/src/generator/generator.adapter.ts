@@ -33,10 +33,10 @@ export interface GeneratorAdapter {
   getPlatformName(): string;
 
   /**
-   * Get the list of supported section identifiers for this adapter
+   * Get the sections supported by a specific source, or all sections when omitted.
    * @returns Array of section identifiers that this adapter can generate
    */
-  getSupportedSections(): string[];
+  getSupportedSections(source?: string): string[];
 
   /**
    * Checks if the adapter supports the given source file.
