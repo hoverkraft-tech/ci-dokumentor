@@ -9,16 +9,22 @@ import { injectable } from "inversify";
 import type { GitHubActionsManifest } from "../github-actions-parser.js";
 import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
 
+type HeaderSource = GitHubActionsManifest | RepositoryInfo;
+
 @injectable()
 export class HeaderSectionGenerator extends HeaderSectionMixin<
-  GitHubActionsManifest,
+  HeaderSource,
   typeof GitHubActionsSectionGeneratorAdapter
 >(GitHubActionsSectionGeneratorAdapter) {
   public override generateTitle(
     formatterAdapter: FormatterAdapter,
-    manifest: GitHubActionsManifest,
+    manifest: HeaderSource,
     repositoryInfo: RepositoryInfo,
   ): ReadableContent {
+    if ("rootDir" in manifest) {
+      return formatterAdapter.heading(new ReadableContent(manifest.name), 1);
+    }
+
     const title = this.getTitlePrefix(manifest).append(
       this.getDisplayName(manifest, repositoryInfo),
     );
@@ -31,10 +37,26 @@ export class HeaderSectionGenerator extends HeaderSectionMixin<
     return formatterAdapter.heading(headingContent, 1);
   }
 
-  public override getLogoAltText(
-    manifest: GitHubActionsManifest,
+  public override generateLogoImpl(
+    formatter: FormatterAdapter,
+    manifest: HeaderSource,
+    logo: string | undefined,
+    destination: string | undefined,
   ): ReadableContent {
-    return this.getDisplayName(manifest);
+    // Skip GitHub's automatic social card when the repository has no logo.
+    if (
+      "rootDir" in manifest &&
+      logo?.startsWith("https://opengraph.githubassets.com/")
+    ) {
+      return ReadableContent.empty();
+    }
+    return super.generateLogoImpl(formatter, manifest, logo, destination);
+  }
+
+  public override getLogoAltText(manifest: HeaderSource): ReadableContent {
+    return "rootDir" in manifest
+      ? new ReadableContent(manifest.fullName)
+      : this.getDisplayName(manifest);
   }
 
   private getDisplayName(

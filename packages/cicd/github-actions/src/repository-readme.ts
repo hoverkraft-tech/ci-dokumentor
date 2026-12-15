@@ -76,7 +76,17 @@ export class RepositoryReadme {
         const generator = generators.get(id);
         if (!generator) continue;
         generator.setSectionOptions(sections.sectionConfig?.[id] ?? {});
-        content = await generator.generateSection(payload);
+        let sectionPayload = payload;
+        if (id === SectionIdentifier.Header) {
+          const header = input.sliceBytes(start, end);
+          const title = header.match(/^# (.+)$/m)?.[1].trim();
+          if (title)
+            sectionPayload = {
+              ...payload,
+              manifest: { ...manifest, name: title },
+            };
+        }
+        content = await generator.generateSection(sectionPayload);
       }
       let section = formatterAdapter.section(id, content).trim();
       if (

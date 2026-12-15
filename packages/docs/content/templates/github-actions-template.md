@@ -13,6 +13,9 @@ markers per section on separate lines in the root `README.md`. Keep the
 introduction, prerequisites and project-specific links outside the markers.
 
 ```markdown
+<!-- header:start -->
+<!-- header:end -->
+
 <!-- badges:start -->
 <!-- badges:end -->
 
@@ -44,6 +47,9 @@ Only the marked sections are updated. An empty catalog keeps its markers so the
 first new component appears automatically. Missing end markers, duplicates and
 nested sections stop generation before `README.md` is written.
 
+- `header` generates a level-one heading and the repository logo when available.
+  Move an existing `# Project title` inside the markers to keep its spelling.
+  Empty markers use the repository name. GitHub's automatic social card is omitted.
 - `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
 - `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
 - Entries link to the component guide and use the manifest name and first
