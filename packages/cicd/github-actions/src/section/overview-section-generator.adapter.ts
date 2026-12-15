@@ -2,25 +2,38 @@ import {
   OverviewSectionMixin,
   ReadableContent,
   type FormatterAdapter,
+  type RepositoryInfo,
+  type RepositoryProvider,
 } from "@ci-dokumentor/core";
 import { injectable } from "inversify";
 import type { GitHubActionsManifest } from "../github-actions-parser.js";
 import { GitHubActionsSectionGeneratorAdapter } from "./github-actions-section-generator.adapter.js";
 
+type OverviewSource = GitHubActionsManifest | RepositoryInfo;
+
 @injectable()
 export class OverviewSectionGenerator extends OverviewSectionMixin<
-  GitHubActionsManifest,
+  OverviewSource,
   typeof GitHubActionsSectionGeneratorAdapter
 >(GitHubActionsSectionGeneratorAdapter) {
   public override getDescription(
-    manifest: GitHubActionsManifest,
-  ): string | undefined {
-    return "description" in manifest ? manifest.description : undefined;
+    manifest: OverviewSource,
+    repositoryProvider: RepositoryProvider,
+  ) {
+    if (!manifest)
+      throw new TypeError("An overview requires a manifest or repository.");
+    if (!("rootDir" in manifest)) return manifest.description;
+    if (!repositoryProvider.getDescription) {
+      throw new Error(
+        "The repository provider cannot read the About description.",
+      );
+    }
+    return repositoryProvider.getDescription();
   }
 
   public override async generateAdditionalContent(
     formatterAdapter: FormatterAdapter,
-    manifest: GitHubActionsManifest,
+    manifest: OverviewSource,
   ): Promise<ReadableContent> {
     if (!this.isGitHubWorkflow(manifest)) {
       return ReadableContent.empty();

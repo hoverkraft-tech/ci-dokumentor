@@ -10,8 +10,8 @@ This template provides all available documentation sections for GitHub Actions. 
 
 For a repository with several actions or reusable workflows, place one pair of
 markers per section on separate lines in the root `README.md`. The order of the
-markers determines the order of the sections. Keep the introduction, prerequisites
-and project-specific links outside the markers.
+markers determines the order of the sections. Keep prerequisites and
+project-specific links outside the markers.
 
 ```markdown
 <!-- header:start -->
@@ -19,6 +19,9 @@ and project-specific links outside the markers.
 
 <!-- badges:start -->
 <!-- badges:end -->
+
+<!-- overview:start -->
+<!-- overview:end -->
 
 <!-- workflows:start -->
 <!-- workflows:end -->
@@ -51,6 +54,10 @@ nested sections stop generation before `README.md` is written.
 - `header` generates a level-one heading and the repository logo when available.
   Move an existing `# Project title` inside the markers to keep its spelling.
   Empty markers use the repository name. GitHub's automatic social card is omitted.
+- `overview` uses the repository description from **About** on GitHub. Set
+  `GITHUB_TOKEN` when running the CLI. The GitHub Action uses `github.token` by
+  default. Clearing the description leaves just the markers. If the lookup fails,
+  `README.md` stays unchanged.
 - `workflows` lists `.github/workflows/*.yml` and `*.yaml` with a `workflow_call` trigger.
 - `actions` lists `actions/**/action.yml` and `action.yaml`, grouped by directory.
 - Entries link to the component guide and use the manifest name and first

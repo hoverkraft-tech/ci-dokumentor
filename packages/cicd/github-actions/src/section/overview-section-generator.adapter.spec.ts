@@ -711,7 +711,7 @@ Workflow with mixed permission levels
     });
 
     describe("edge cases", () => {
-      it("should handle undefined manifest gracefully", async () => {
+      it("rejects a missing overview source", async () => {
         // Act & Assert
         await expect(
           generator.generateSection({
@@ -720,9 +720,7 @@ Workflow with mixed permission levels
             repositoryProvider: mockRepositoryProvider,
             destination: "README.md",
           }),
-        ).rejects.toThrow(
-          "Cannot use 'in' operator to search for 'description' in undefined",
-        );
+        ).rejects.toThrow("An overview requires a manifest or repository.");
       });
 
       it("should handle manifest without description property", async () => {

@@ -1,4 +1,5 @@
 import { ReadableContent } from "../../reader/readable-content.js";
+import type { RepositoryProvider } from "../../repository/repository.provider.js";
 import type { FormatterAdapter } from "../../formatter/formatter.adapter.js";
 import {
   type SectionGenerationPayload,
@@ -28,8 +29,12 @@ export function OverviewSectionMixin<
     async generateSection({
       formatterAdapter,
       manifest,
+      repositoryProvider,
     }: SectionGenerationPayload<TManifest>): Promise<ReadableContent> {
-      const description = this.getDescription(manifest);
+      const description = await this.getDescription(
+        manifest,
+        repositoryProvider,
+      );
       const additionalContent = await this.generateAdditionalContent(
         formatterAdapter,
         manifest,
@@ -62,10 +67,13 @@ export function OverviewSectionMixin<
     }
 
     /**
-     * Extract description from the manifest.
+     * Read the description from the manifest or repository.
      * Must be implemented by platform-specific classes.
      */
-    public abstract getDescription(manifest: TManifest): string | undefined;
+    public abstract getDescription(
+      manifest: TManifest,
+      repositoryProvider: RepositoryProvider,
+    ): string | undefined | Promise<string | undefined>;
 
     /**
      * Generate additional platform-specific content for the overview section.
