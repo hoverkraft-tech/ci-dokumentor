@@ -19,6 +19,6 @@
     "@ci-dokumentor/core": "workspace:*",
     "git-url-parse": "^17.0.0",
     "inversify": "^8.3.1",
-    "simple-git": "^4.2.2"
+    "simple-git": "^4.3.0"
   }
 }
