@@ -11,7 +11,7 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
 ## Usage
 
 ```yaml
-- uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+- uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     # Source manifest file path(s) to handle. Supports:
     # - Single file: `action.yml`
@@ -124,7 +124,7 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
 
 ```yaml
 - name: Generate Workflow Documentation
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: ".github/workflows/ci.yml"
 ```
@@ -133,7 +133,7 @@ CI Dokumentor can be used directly as a GitHub Action in your workflows, making 
 
 ```yaml
 - name: Generate Enhanced Documentation
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: "action.yml"
     destination: "docs/README.md"
@@ -152,7 +152,7 @@ The GitHub Action now natively supports multiple files and glob patterns through
 
 ```yaml
 - name: Generate Documentation for All YAML Files
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: "*.yml"
     concurrency: 10
@@ -162,7 +162,7 @@ The GitHub Action now natively supports multiple files and glob patterns through
 
 ```yaml
 - name: Generate Documentation for Multiple Files
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: "action.yml .github/workflows/ci.yml .github/workflows/cd.yml"
 ```
@@ -171,7 +171,7 @@ The GitHub Action now natively supports multiple files and glob patterns through
 
 ```yaml
 - name: Generate Documentation for Multiple Files
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: |
       action.yml
@@ -191,7 +191,7 @@ For more control over parallel execution, you can still use GitHub Actions matri
         - action.yml
         - .github/workflows/ci.yml
         - .github/workflows/cd.yml
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: ${{ matrix.file }}
 ```
@@ -202,7 +202,7 @@ To preview changes without modifying files, set the `dry-run` input to `true`. T
 
 ```yaml
 - name: Generate Documentation (dry-run)
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: "action.yml"
     dry-run: "true"
