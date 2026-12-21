@@ -49,7 +49,7 @@ After checking out your repository, add this step to generate a guide for your r
 
 ```yaml
 - name: Generate CI Documentation
-  uses: hoverkraft-tech/ci-dokumentor@7faa98b282447fdb62f8bde60f0449a74ea85004 # 0.7.0
+  uses: hoverkraft-tech/ci-dokumentor@9399091439eb8f7c5ef6bf2e2395e5cca49e8f8a # 0.7.1
   with:
     source: "action.yml"
 ```
