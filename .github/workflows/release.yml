@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   prepare:
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/prepare-package-release.yml@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/prepare-package-release.yml@397d24655353464c26297c227b83c8bb4348fbbe # 6.0.0
     permissions:
       actions: write
       contents: write
@@ -58,7 +58,7 @@ jobs:
   promote:
     needs: [prepare, validate]
     if: needs.prepare.outputs.status == 'ready'
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@495b81d2aff235bb134d63e76850c40bb6e25808 # 5.0.0
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
     permissions:
       actions: read
       attestations: read
@@ -73,7 +73,7 @@ jobs:
 
   release:
     needs: [prepare, validate, promote]
-    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/release.yml@3dd979fbf23d337919b7ff1d97148ecb54d94cae # 5.0.0
+    uses: hoverkraft-tech/ci-github-nodejs/.github/workflows/release.yml@397d24655353464c26297c227b83c8bb4348fbbe # 6.0.0
     permissions:
       actions: read
       contents: write
